@@ -1,0 +1,19 @@
+# Workarounds so the OpenShift AI 3.4.6 observability stack (Observe & monitor -> Dashboard -> Usage) works on this cluster.
+# 1) RHOAI only admits the Perses operator from namespace openshift-cluster-observability-operator; here the
+#    Cluster Observability Operator runs in openshift-operators, so admit that namespace too.
+# 2) The secret prometheus-web-tls-ca (COO expects a Secret, RHOAI 3.4.6 creates a ConfigMap) is created by
+#    00-cluster/91-prometheus-web-tls-ca.sh because it copies cluster data (the service CA bundle).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: senate-demo-perses-operator-access
+  namespace: redhat-ods-monitoring
+  labels: {senate-demo/scope: cluster-infra, senate-demo/workaround: rhoai-346-perses-netpol}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/managed-by: perses-operator}
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels: {kubernetes.io/metadata.name: openshift-operators}

@@ -124,7 +124,7 @@ case "${1:-}" in
     step(){ printf "\n\e[1m▸ %s\e[0m\n" "$1"; }; t0=$SECONDS
     oc whoami >/dev/null 2>&1 || { echo "not logged in: oc login --web $API"; exit 1; }
 
-    step "Subscription tiers (undo live edits, e.g. Act 2d)"
+    step "Subscription tiers (undo live edits, e.g. Act 2e)"
     if oc diff -f "$DIR/02-maas/50-maas-tiers.yaml" >/dev/null 2>&1; then echo "  unchanged"
     else oc apply -f "$DIR/02-maas/50-maas-tiers.yaml" | sed 's/^/  /'; fi
 

@@ -90,6 +90,7 @@ oc apply -f 04-dev/10-workbench.yaml
 - Tool calling: use **gpt-oss-20b** (`--tool-call-parser=openai`) for agents. Qwen3-Coder needs `qwen3_coder` (not `hermes`); the Granite models here didn't emit parseable MCP tool calls.
 - Agents use roughly 10K input tokens per step (tool schemas + results), so size developer token budgets accordingly.
 - Llama Stack's operator-managed NetworkPolicy only admits its own namespace; add workbench namespaces via `spec.network.allowedFrom`.
+- The MaaS Usage dashboard needs Kuadrant observability, Tenant telemetry, the OpenShift AI observability stack and a dashboard flag, plus two 3.4.6 workarounds. See [`00-cluster/75-maas-observability.md`](00-cluster/75-maas-observability.md), and install it only on a control plane with headroom.
 
 ## Cleanup
 

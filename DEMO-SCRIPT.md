@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Duration | ~40 min (+ Q&A) |
+| Duration | ~42 min (+ Q&A) |
 | Audience | Senate IT leadership, platform/security teams, application developers |
 | Cluster | `aromerot.redhat-openshift.com` (OpenShift 4.22, OpenShift AI 3.4) |
 | Helper | `./demo.sh` (run from the repo root; uses your `oc` login for admin views, throwaway logins for personas) |
@@ -17,7 +17,7 @@
 1. [Pre-demo checklist (T-60 min)](#1-pre-demo-checklist-t-60-min)
 2. [Act 0: Framing (3 min)](#act-0-framing-3-min)
 3. [Act 1: Models-as-a-Service (10 min)](#act-1-models-as-a-service-10-min)
-4. [Act 2: Token management (10 min)](#act-2-token-management-10-min)
+4. [Act 2: Token management (12 min)](#act-2-token-management-12-min)
 5. [Act 3: Agentic AI for developers (15 min)](#act-3-agentic-ai-for-developers-15-min)
 6. [Close (2 min)](#close-2-min)
 7. [If something breaks](#if-something-breaks)
@@ -35,7 +35,7 @@ oc login --web https://api.aromerot.redhat-openshift.com:6443   # your admin log
 ./demo.sh matrix           # optional: expect the access table in Act 2 (all ✔/✘ exactly as shown there)
 ```
 `reset` returns the environment to a never-used state:
-- re-applies the subscription tiers from git, which undoes Act 2d
+- re-applies the subscription tiers from git, which undoes Act 2e
 - deletes every persona API key; the Llama Stack service key stays
 - deletes agent responses, conversations, vector stores and uploaded files
 - replaces the notebook with the clean copy, with no outputs, checkpoints or saved layout, and restarts the workbench and Llama Stack
@@ -120,7 +120,7 @@ Optional: show the **Playground** in Gen AI studio with the staffer's model **[v
 
 ---
 
-## Act 2: Token management (10 min)
+## Act 2: Token management (12 min)
 
 ### 2a. Tiers — 2 min
 **Show:** Tab A (landing page), scroll to the **Subscription tiers** table.
@@ -172,7 +172,19 @@ wave 4  t= 38s  0×200  6×429 Too Many Requests
 > - If you re-run the burst, wait **60 seconds** first so the window resets.
 > - Changes to tiers take **up to ~60 s** to apply (authorization cache).
 
-### 2d. (Optional) Change a tier live — 1 min
+### 2d. Showback: who used what — 2 min
+**Show:** Tab C (OpenShift AI dashboard, **admin**) → **Observe & monitor → Dashboard → Usage**. Set **Time period** to *Last 1 hour* (or *Last 5 minutes*) so only today's demo traffic shows.
+
+**Say:** "Every token from the last few minutes, attributed: the staffer we just throttled, the developer, by subscription and model. Filter by user or tier, and export to CSV for showback to finance."
+
+Point at **Total rate limited**: that's the staffer's burst from 2c.
+
+> **Presenter notes**
+> - Technology Preview in OpenShift AI 3.4, positioned for showback, not invoices (Prometheus estimates, default retention 14 days here).
+> - Metrics land within ~30–60 s of a request. If the tables look empty, widen the time period.
+> - `./demo.sh reset` can't erase metrics history, which is why you narrow the time period.
+
+### 2e. (Optional) Change a tier live — 1 min
 Edit `senate-demo-staff` in the console and set `limit: 20000`. Wait 60 s, re-run the burst, and it now goes further. **Set it back to 5000 afterwards.**
 
 ---
@@ -262,7 +274,7 @@ Architecture, if asked:
 
 **Can this run air-gapped or with FIPS?** Yes. OpenShift and OpenShift AI support disconnected installs, models ship as OCI images (mirrorable), and OpenShift runs in FIPS mode. (We've validated FIPS 140-3 on ROSA GovCloud for other workloads.)
 
-**How do budgets map to chargeback?** Each subscription carries `organizationId` and `costCenter`; usage is attributed per user, model and subscription. MaaS exports metrics for showback dashboards.
+**How do budgets map to chargeback?** Each subscription carries `organizationId` and `costCenter`, and every request's tokens are attributed per user, subscription and model. You saw this in the Usage dashboard (2d), with CSV export for showback. For billing-grade chargeback, read the gateway rate-limiter's (Limitador's) counters directly or feed them into your finance tooling. The dashboard is a Technology Preview and positioned for showback.
 
 **Can we also offer commercial models (OpenAI, Anthropic, Azure) under the same governance?** Yes. MaaS has an `ExternalModel` resource, so external providers sit behind the same keys, tiers and limits, and the platform holds the provider credentials, not the user.
 
