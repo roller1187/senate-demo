@@ -28,12 +28,23 @@
 
 ## 1. Pre-demo checklist (T-60 min)
 
-### Health
+### Reset and health
 ```bash
 oc login --web https://api.aromerot.redhat-openshift.com:6443   # your admin login
-./demo.sh preflight        # must end with READY FOR DEMO
-./demo.sh matrix           # expect the access table in Act 2 (all ✔/✘ exactly as shown there)
+./demo.sh reset            # wipes every trace of earlier runs (~70 s), then runs preflight: must end with READY FOR DEMO
+./demo.sh matrix           # optional: expect the access table in Act 2 (all ✔/✘ exactly as shown there)
 ```
+`reset` returns the environment to a never-used state:
+- re-applies the subscription tiers from git, which undoes Act 2d
+- deletes every persona API key; the Llama Stack service key stays
+- deletes agent responses, conversations, vector stores and uploaded files
+- replaces the notebook with the clean copy, with no outputs, checkpoints or saved layout, and restarts the workbench and Llama Stack
+- logs the personas out everywhere
+- waits out the one-minute token window
+
+Run it after every dry run and once more before the customer arrives, **then** log in the browser tabs below. Logging in first would just get you logged out by the reset.
+
+The helper commands (`preflight`, `ask`, `burst`, `matrix`) clean up after themselves, so their throwaway keys never show up in a persona's key list. Only `./demo.sh key` leaves a key, because you asked for one.
 If preflight shows a GPU node missing, see [If something breaks](#if-something-breaks). **GPU nodes cannot be guaranteed to come back after scale-down**, so don't scale down the day before.
 
 ### Warm the models
@@ -56,7 +67,7 @@ Persona passwords: `05-identity/.credentials` (local only, never committed).
 Large font, dark theme, `cd` to the repo root. Pre-type nothing secret on screen.
 
 ### Notebook prep
-In tab E, open `senate-agent-lab.ipynb`, **Kernel → Restart & Clear All Outputs**. Create a fresh developer key now (`./demo.sh key senate-developer`) and keep it in your clipboard manager, ready for the notebook's key prompt. (Or create it live in Act 1 as the developer, which is the better story.)
+In tab E, open `senate-agent-lab.ipynb`. After `reset` it has no outputs and a fresh kernel. Create a fresh developer key now (`./demo.sh key senate-developer`) and keep it in your clipboard manager, ready for the notebook's key prompt. (Or create it live in Act 1 as the developer, which is the better story.)
 
 ---
 
@@ -240,6 +251,7 @@ Architecture, if asked:
 | Agent answers without calling tools | Model choice (Granite models don't do MCP tool calls reliably here) | Keep `AGENT_MODEL = "maas-gpt-oss-20b/gpt-oss-20b"` |
 | Notebook can't reach Llama Stack | NetworkPolicy | Check `spec.network.allowedFrom.namespaces` includes `senate-demo-dev` in `03-agents/10-llama-stack.yaml` |
 | A GPU node is gone | Scaled down / AWS reclaimed | `./demo.sh gpu-up`, but capacity is **not guaranteed**. Use `01-gpu/zone-hunt.sh` to search across instance types and zones |
+| Leftovers from a dry run on screen (old keys, outputs, extra vector stores) | Skipped the reset | `./demo.sh reset`, then log the tabs in again |
 | Workbench stopped | Idle culling | Dashboard → `senate-demo-dev` → start **Senate Agent Lab** (~1 min) |
 
 ---
