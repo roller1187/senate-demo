@@ -85,7 +85,13 @@ In tab E, open `senate-agent-lab.ipynb`. After `reset` it has no outputs and a f
 ## Act 1: Models-as-a-Service (10 min)
 
 ### 1a. The platform view (admin) — 3 min
-**Show:** Tab B (OpenShift console) → *Compute → Nodes*, filter `gpu`.
+**Show:** Tab B (OpenShift console) → *Compute → Nodes*. Switch the filter dropdown from **Name** to **Label** and enter `nvidia.com/gpu.present=true`.
+
+> **About this label:** Node Feature Discovery (NFD) scans each node's PCI devices and labels nodes that have an NVIDIA card (`feature.node.kubernetes.io/pci-10de.present=true`; 10de is NVIDIA's PCI vendor ID). The NVIDIA GPU Operator keys off that label: it installs the driver, container toolkit and device plugin only on those nodes and sets `nvidia.com/gpu.present=true`. It's the reliable GPU filter because node names (`ip-10-0-…`) don't say anything about hardware.
+>
+> Click into a node to show the related GPU Operator labels: `nvidia.com/gpu.product` (e.g. `NVIDIA-L40S`, `NVIDIA-A10G`), `nvidia.com/gpu.count`, and the **Capacity** `nvidia.com/gpu` that workloads request. Talking point: "Models ask the scheduler for `nvidia.com/gpu: 1`, and OpenShift places them on a GPU node automatically. No one hand-assigns hardware."
+>
+> Terminal fallback: `oc get nodes -l nvidia.com/gpu.present=true -L nvidia.com/gpu.product,nvidia.com/gpu.count,node.kubernetes.io/instance-type`
 
 **Say:** "Three GPU servers: an 8× L40S node running a large coding model, and two nodes our AI team added for this demo, with 1× L40S and 4× A10G. GPUs are the scarcest resource we have."
 
