@@ -1,0 +1,56 @@
+# GatewayClass backed by OpenShift's built-in Gateway API controller (OSSM 3 / Istio)
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: openshift-default
+  labels:
+    app.kubernetes.io/part-of: senate-demo
+    senate-demo/scope: cluster-infra
+spec:
+  controllerName: openshift.io/gateway-controller/v1
+---
+# Gateway name/namespace are fixed by OpenShift AI MaaS (DSC kserve.modelsAsService)
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: maas-default-gateway
+  namespace: openshift-ingress
+  annotations:
+    opendatahub.io/managed: "false"
+    security.opendatahub.io/authorino-tls-bootstrap: "true"
+  labels:
+    app.kubernetes.io/name: maas
+    app.kubernetes.io/instance: maas-default-gateway
+    app.kubernetes.io/component: gateway
+    opendatahub.io/managed: "false"
+    app.kubernetes.io/part-of: senate-demo
+    senate-demo/scope: cluster-infra
+spec:
+  gatewayClassName: openshift-default
+  listeners:
+  - name: http
+    hostname: maas.apps.aromerot.redhat-openshift.com
+    port: 80
+    protocol: HTTP
+    allowedRoutes:
+      namespaces:
+        from: Selector
+        selector:
+          matchLabels:
+            maas.opendatahub.io/gateway-access: "true"
+  - name: https
+    hostname: maas.apps.aromerot.redhat-openshift.com
+    port: 443
+    protocol: HTTPS
+    allowedRoutes:
+      namespaces:
+        from: Selector
+        selector:
+          matchLabels:
+            maas.opendatahub.io/gateway-access: "true"
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - group: ""
+        kind: Secret
+        name: router-certs   # cluster wildcard *.apps cert (ZeroSSL), renews in place

@@ -1,0 +1,75 @@
+apiVersion: serving.kserve.io/v1alpha2
+kind: LLMInferenceService
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"serving.kserve.io/v1alpha2","kind":"LLMInferenceService","metadata":{"annotations":{"opendatahub.io/model-type":"generative","openshift.io/display-name":"RedHatAI/Qwen3-Coder-Next-NVFP4","security.opendatahub.io/enable-auth":"false"},"name":"qwen3-coder-next-nvfp4","namespace":"demo-models"},"spec":{"model":{"name":"qwen3-coder-next-nvfp4","uri":"oci://registry.redhat.io/rhai/modelcar-qwen3-coder-next-nvfp4:3.0"},"replicas":1,"template":{"containers":[{"env":[{"name":"VLLM_ADDITIONAL_ARGS","value":"--tensor-parallel-size=8 --max-model-len=16384 --gpu-memory-utilization=0.80 --enable-chunked-prefill --enable-prefix-caching --disable-log-stats"}],"name":"main","resources":{"limits":{"cpu":"48","memory":"200Gi","nvidia.com/gpu":"8"},"requests":{"cpu":"24","memory":"100Gi","nvidia.com/gpu":"8"}}}],"volumes":[{"emptyDir":{"medium":"Memory","sizeLimit":"32Gi"},"name":"dshm"}]}}}
+    opendatahub.io/model-type: generative
+    openshift.io/display-name: RedHatAI/Qwen3-Coder-Next-NVFP4
+    security.opendatahub.io/enable-auth: "false"
+  creationTimestamp: "2026-06-02T02:23:51Z"
+  finalizers:
+  - serving.kserve.io/llmisvc-finalizer
+  generation: 7
+  name: qwen3-coder-next-nvfp4
+  namespace: demo-models
+  resourceVersion: "1049943348"
+  uid: de74c3ef-0030-408a-aa48-95d94c1cc041
+spec:
+  model:
+    name: qwen3-coder-next-nvfp4
+    uri: oci://registry.redhat.io/rhai/modelcar-qwen3-coder-next-nvfp4:3.0
+  replicas: 1
+  template:
+    containers:
+    - env:
+      - name: VLLM_ADDITIONAL_ARGS
+        value: --tensor-parallel-size=8 --max-model-len=32768 --gpu-memory-utilization=0.80
+          --enable-chunked-prefill --enable-prefix-caching --disable-log-stats --tokenizer-mode=auto
+          --enable-auto-tool-choice --tool-call-parser=hermes
+      name: main
+      resources:
+        limits:
+          cpu: "48"
+          memory: 200Gi
+          nvidia.com/gpu: "8"
+        requests:
+          cpu: "24"
+          memory: 100Gi
+          nvidia.com/gpu: "8"
+    volumes:
+    - emptyDir:
+        medium: Memory
+        sizeLimit: 32Gi
+      name: dshm
+status:
+  addresses:
+  - url: https://qwen3-coder-next-nvfp4-kserve-workload-svc.demo-models.svc.cluster.local
+  annotations:
+    serving.kserve.io/config-llm-decode-template: v3-4-0-kserve-config-llm-decode-template
+    serving.kserve.io/config-llm-decode-worker-data-parallel: v3-4-0-kserve-config-llm-decode-worker-data-parallel
+    serving.kserve.io/config-llm-prefill-template: v3-4-0-kserve-config-llm-prefill-template
+    serving.kserve.io/config-llm-prefill-worker-data-parallel: v3-4-0-kserve-config-llm-prefill-worker-data-parallel
+    serving.kserve.io/config-llm-router-route: v3-4-0-kserve-config-llm-router-route
+    serving.kserve.io/config-llm-scheduler: v3-4-0-kserve-config-llm-scheduler
+    serving.kserve.io/config-llm-template: v3-4-0-kserve-config-llm-template
+    serving.kserve.io/config-llm-worker-data-parallel: v3-4-0-kserve-config-llm-worker-data-parallel
+  conditions:
+  - lastTransitionTime: "2026-12-07T13:25:50Z"
+    severity: Info
+    status: "True"
+    type: MainWorkloadReady
+  - lastTransitionTime: "2026-06-02T02:23:55Z"
+    severity: Info
+    status: "True"
+    type: PresetsCombined
+  - lastTransitionTime: "2026-12-07T13:25:50Z"
+    status: "True"
+    type: Ready
+  - lastTransitionTime: "2026-10-06T15:53:05Z"
+    status: "True"
+    type: RouterReady
+  - lastTransitionTime: "2026-12-07T13:25:50Z"
+    status: "True"
+    type: WorkloadsReady
+  observedGeneration: 7

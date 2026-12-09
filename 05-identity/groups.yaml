@@ -1,0 +1,21 @@
+# Persona groups -> MaaS tiers
+apiVersion: user.openshift.io/v1
+kind: Group
+metadata:
+  name: senate-demo-staff          # Senate staffer: general chat model, small token budget
+  labels: {app.kubernetes.io/part-of: senate-demo}
+users: [senate-staffer]
+---
+apiVersion: user.openshift.io/v1
+kind: Group
+metadata:
+  name: senate-demo-developers     # committee app developer: agent-capable models, medium budget
+  labels: {app.kubernetes.io/part-of: senate-demo}
+users: [senate-developer]
+---
+apiVersion: user.openshift.io/v1
+kind: Group
+metadata:
+  name: senate-demo-aicoe          # AI Center of Excellence: all models incl. premium, large budget
+  labels: {app.kubernetes.io/part-of: senate-demo}
+users: [senate-aicoe]

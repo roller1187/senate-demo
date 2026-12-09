@@ -1,0 +1,14 @@
+# Publish Qwen3-Coder-Next in the MaaS catalog
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  name: qwen3-coder-next-nvfp4
+  namespace: demo-models
+  labels: {app.kubernetes.io/part-of: senate-demo}
+  annotations:
+    openshift.io/display-name: "Qwen3 Coder Next (NVFP4)"
+    openshift.io/description: "Agentic coding model, 80B MoE, served on 8x L40S"
+spec:
+  modelRef:
+    kind: LLMInferenceService
+    name: qwen3-coder-next-nvfp4

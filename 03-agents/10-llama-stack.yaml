@@ -1,0 +1,43 @@
+# Llama Stack server for agent developers. Inference goes through MaaS (API key + token limits).
+apiVersion: llamastack.io/v1alpha1
+kind: LlamaStackDistribution
+metadata:
+  name: senate-llama-stack
+  namespace: senate-demo-agents
+  labels: {app.kubernetes.io/part-of: senate-demo}
+spec:
+  replicas: 1
+  network:
+    allowedFrom:
+      namespaces: [senate-demo-dev]   # developer workbenches
+  server:
+    distribution:
+      name: rh-dev
+    containerSpec:
+      name: llama-stack
+      port: 8321
+      env:
+      - {name: VLLM_TLS_VERIFY, value: "true"}
+      - {name: VLLM_MAX_TOKENS, value: "4096"}
+      - name: VLLM_API_TOKEN
+        valueFrom: {secretKeyRef: {name: maas-api-key, key: VLLM_API_TOKEN}}
+      # state store
+      - {name: POSTGRES_HOST, value: llama-stack-postgres.senate-demo-agents.svc.cluster.local}
+      - {name: POSTGRES_DB, value: llamastack}
+      - {name: POSTGRES_USER, value: llamastack}
+      - name: POSTGRES_PASSWORD
+        valueFrom: {secretKeyRef: {name: llama-stack-postgres, key: POSTGRES_PASSWORD}}
+      # RAG: CPU embeddings + inline Milvus vector store
+      - {name: ENABLE_SENTENCE_TRANSFORMERS, value: "true"}
+      - {name: EMBEDDING_PROVIDER, value: sentence-transformers}
+      - {name: EMBEDDING_MODEL, value: granite-embedding-125m}
+      - {name: EMBEDDING_PROVIDER_MODEL_ID, value: ibm-granite/granite-embedding-125m-english}
+      - {name: EMBEDDING_DIMENSION, value: "768"}
+      - {name: ENABLE_INLINE_MILVUS, value: "true"}
+      resources:
+        requests: {cpu: "1", memory: 2Gi}
+        limits: {cpu: "4", memory: 8Gi}
+    userConfig:
+      configMapName: senate-llama-stack-config   # multi-model MaaS config (llama-stack-config.yaml)
+    storage:
+      size: 20Gi

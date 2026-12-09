@@ -1,0 +1,286 @@
+# Senate Demo: Presenter Flow
+
+**OpenShift AI: Models-as-a-Service, Token Management, and Agentic AI for Developers**
+
+| | |
+|---|---|
+| Duration | ~40 min (+ Q&A) |
+| Audience | Senate IT leadership, platform/security teams, application developers |
+| Cluster | `aromerot.redhat-openshift.com` (OpenShift 4.22, OpenShift AI 3.4) |
+| Helper | `./demo.sh` (run from the repo root; uses your `oc` login for admin views, throwaway logins for personas) |
+
+> **The story in one line:** *One governed platform where the AI team serves models once, every office gets fair, metered access with their own keys, and developers build tool-using agents on top, all on infrastructure the Senate controls.*
+
+---
+
+## Contents
+1. [Pre-demo checklist (T-60 min)](#1-pre-demo-checklist-t-60-min)
+2. [Act 0: Framing (3 min)](#act-0-framing-3-min)
+3. [Act 1: Models-as-a-Service (10 min)](#act-1-models-as-a-service-10-min)
+4. [Act 2: Token management (10 min)](#act-2-token-management-10-min)
+5. [Act 3: Agentic AI for developers (15 min)](#act-3-agentic-ai-for-developers-15-min)
+6. [Close (2 min)](#close-2-min)
+7. [If something breaks](#if-something-breaks)
+8. [Likely questions](#likely-questions)
+9. [After the demo: cost & teardown](#after-the-demo-cost--teardown)
+
+---
+
+## 1. Pre-demo checklist (T-60 min)
+
+### Health
+```bash
+oc login --web https://api.aromerot.redhat-openshift.com:6443   # your admin login
+./demo.sh preflight        # must end with READY FOR DEMO
+./demo.sh matrix           # expect the access table in Act 2 (all ✔/✘ exactly as shown there)
+```
+If preflight shows a GPU node missing, see [If something breaks](#if-something-breaks). **GPU nodes cannot be guaranteed to come back after scale-down**, so don't scale down the day before.
+
+### Warm the models
+The first request after a long idle period can be slower. Run `./demo.sh ask senate-aicoe gpt-oss-20b "Reply OK"` and the same for `granite-3-3-8b-instruct`.
+
+### Browser tabs (in this order)
+Use **three separate browser profiles or windows** (or one normal and two private) so the three logins don't collide:
+
+| Tab | URL | Logged in as |
+|---|---|---|
+| A | `https://maas.apps.aromerot.redhat-openshift.com/` (landing page) | n/a |
+| B | `https://console-openshift-console.apps.aromerot.redhat-openshift.com` | **you** (admin) |
+| C | `https://rhods-dashboard-redhat-ods-applications.apps.aromerot.redhat-openshift.com` | **you** (admin) |
+| D | OpenShift AI dashboard | **senate-staffer** (login provider **senate-demo**) |
+| E | OpenShift AI dashboard → Projects → `senate-demo-dev` → workbench **Senate Agent Lab** → open | **senate-developer** |
+
+Persona passwords: `05-identity/.credentials` (local only, never committed).
+
+### Terminal
+Large font, dark theme, `cd` to the repo root. Pre-type nothing secret on screen.
+
+### Notebook prep
+In tab E, open `senate-agent-lab.ipynb`, **Kernel → Restart & Clear All Outputs**. Create a fresh developer key now (`./demo.sh key senate-developer`) and keep it in your clipboard manager, ready for the notebook's key prompt. (Or create it live in Act 1 as the developer, which is the better story.)
+
+---
+
+## Act 0: Framing (3 min)
+
+**Show:** Tab A (landing page).
+
+**Say:**
+- "Every office wants GenAI. What we hear from Senate IT is three concerns: **control** (where does the data go?), **cost** (GPUs are scarce and expensive; who pays for what?), and **sprawl** (every team standing up its own model, its own keys, its own rules)."
+- "What you'll see today runs entirely on this OpenShift cluster: the models, the gateway, the agent framework, the tools. Nothing calls a public AI API."
+- "Three parts: **Models-as-a-Service** (serve once, share safely), **token management** (fair, enforced budgets per tier), and **agentic AI** (how developers build on top)."
+
+---
+
+## Act 1: Models-as-a-Service (10 min)
+
+### 1a. The platform view (admin) — 3 min
+**Show:** Tab B (OpenShift console) → *Compute → Nodes*, filter `gpu`.
+
+**Say:** "Three GPU servers: an 8× L40S node running a large coding model, and two nodes our AI team added for this demo, with 1× L40S and 4× A10G. GPUs are the scarcest resource we have."
+
+**Show:** Tab C (OpenShift AI dashboard, admin) → Projects → `senate-demo-models` → *Models* **[verify in dry run]**.
+Fallback (terminal):
+```bash
+oc get llminferenceservice -A
+```
+**Say:** "Five models: IBM Granite for everyday staff work, OpenAI's open-weight gpt-oss for agents, a Qwen coding model, and Granite Guardian for guardrails. All are served with vLLM on OpenShift AI, from Red Hat's validated model images."
+
+### 1b. The consumer view (staffer) — 4 min
+**Show:** Tab D (logged in as `senate-staffer`) → **Gen AI studio** → model catalog / **AI asset endpoints** **[verify in dry run]**.
+
+**Say:** "A staffer signs in with their normal identity. They see a catalog, not infrastructure. No GPUs, no YAML."
+
+**Show:** **Gen AI studio → API keys → Create** **[verify in dry run]**. Name it `demo`, and copy it.
+
+**Say:** "Every key is **personal** and bound to the person's subscription tier. When someone leaves, their keys go with them. No shared credentials pasted into scripts."
+
+Fallback (terminal): `./demo.sh key senate-staffer`
+
+### 1c. It's just an OpenAI-compatible API — 3 min
+**Show:** Terminal.
+```bash
+./demo.sh ask senate-staffer granite-3-3-8b-instruct "In two sentences, what is a Senate cloture vote?"
+```
+**Expected:** `HTTP 200` and a two-sentence answer.
+
+**Say:** "Standard OpenAI API. Anything that speaks OpenAI (Python SDKs, LangChain, VS Code assistants, commercial tools) points at this URL and works. No code changes, no vendor lock-in."
+
+Optional: show the **Playground** in Gen AI studio with the staffer's model **[verify in dry run]**.
+
+---
+
+## Act 2: Token management (10 min)
+
+### 2a. Tiers — 2 min
+**Show:** Tab A (landing page), scroll to the **Subscription tiers** table.
+
+| Tier (group) | Granite 8B | Granite 4 Tiny | gpt-oss 20B | Qwen3 Coder | Guardian |
+|---|---|---|---|---|---|
+| Senate Staff (Basic) | 5K/min | ✘ | ✘ | ✘ | ✘ |
+| Committee Developers (Standard) | 50K | 50K | 250K | 20K | ✘ |
+| AI Center of Excellence (Premium) | 500K | 500K | 500K | 500K | 500K |
+
+**Say:** "The AI Center of Excellence defines **who can use which model** and **how many tokens per minute**. Tiers map to groups that already exist in the identity system."
+
+**Show (admin, optional):** Tab B → *Home → Search* → `MaaSSubscription` in `models-as-a-service` → `senate-demo-staff` → YAML. Point at `tokenRateLimits: limit: 5000, window: 1m` and `tokenMetadata.costCenter`.
+
+### 2b. Access control — 3 min
+**Show:** Terminal.
+```bash
+./demo.sh matrix
+```
+**Expected:**
+```
+persona          granite-3-3-  granite-4-0-  gpt-oss-20b   qwen3-coder-  granite-guar
+senate-staffer   ✔ 200         ✘ 403         ✘ 403         ✘ 403         ✘ 403
+senate-developer ✔ 200         ✔ 200         ✔ 200         ✔ 200         ✘ 403
+senate-aicoe     ✔ 200         ✔ 200         ✔ 200         ✔ 200         ✔ 200
+```
+**Say:** "Same endpoints, three identities, three different answers. A 403 means *not in your subscription*. It's decided at the gateway, before a request ever reaches a GPU."
+
+### 2c. Budgets enforced live — 4 min
+**Show:** Terminal.
+```bash
+./demo.sh burst senate-staffer
+```
+**Expected (≈40 s):**
+```
+wave 1  t= 13s  6×200   (2250 tokens served so far)
+wave 2  t= 25s  6×200   (4500 tokens served so far)
+wave 3  t= 37s  6×200   (6750 tokens served so far)
+wave 4  t= 38s  0×200  6×429 Too Many Requests
+→ senate-staffer's tier budget for granite-3-3-8b-instruct is exhausted; the gateway rejects calls before they reach the GPU.
+```
+**Say:**
+- "This simulates several people in one office, or a runaway script, hammering the model."
+- "Look at **wave 4: rejected in under a second**. The gateway counts **tokens**, not just requests, and stops the staffer at their budget. The GPU stays free for everyone else. One noisy neighbor can't starve the Senate."
+- "Budgets reset every minute. Every request is attributed to a person, a tier and a cost center, which is the basis for showback and chargeback."
+
+> **Presenter notes**
+> - Requests already in flight are allowed to finish, so usage can briefly exceed the limit (6,750 vs 5,000). That's expected; the *next* request is blocked.
+> - If you re-run the burst, wait **60 seconds** first so the window resets.
+> - Changes to tiers take **up to ~60 s** to apply (authorization cache).
+
+### 2d. (Optional) Change a tier live — 1 min
+Edit `senate-demo-staff` in the console and set `limit: 20000`. Wait 60 s, re-run the burst, and it now goes further. **Set it back to 5000 afterwards.**
+
+---
+
+## Act 3: Agentic AI for developers (15 min)
+
+**Switch to Tab E** (`senate-developer`, Senate Agent Lab notebook).
+
+**Say:** "Now the developer's day. They've got a workbench in their project, which is a governed Jupyter environment on the same cluster. They're going to build an agent that answers real questions about the Senate using **live** data."
+
+### 3a. Section 1, "Connect to Models-as-a-Service" (3 min)
+- **pip install cell**: packages are preinstalled, so it runs in ~2 s.
+- **Key prompt cell**: paste the developer's API key. **Expected:** catalog of 4 models with `ready=True`.
+  **Say:** "The developer only sees what their tier allows to call. Same key, same governance as the staffer, different tier."
+- **First chat cell**: Granite answers the cloture question. Point at `usage`: "every token is metered."
+
+### 3b. Section 2, "Token management in action" (1 min)
+**Expected:** 8× `200 OK`.
+**Say:** "Developers get a bigger budget. This burst runs clean. We saw the staffer's limit earlier."
+
+### 3c. Section 3, "Build an agent" (7 min)
+**Say (on the `agent_client` cell):** "This is **Llama Stack**, the agent API that ships with OpenShift AI. One API for models, agents, tools, RAG and safety. Note the header: the developer's **own MaaS key** travels with every agent call, so agent usage is metered against *their* tier."
+
+**Say (before the first `ask(...)`):** "We gave the agent an **MCP server**, the Model Context Protocol, the open standard for connecting agents to tools. This one exposes public senate.gov and GovInfo data: senators, committee rosters, this week's hearings, bill status."
+
+- **`r1 = ask(...)`:** *"What hearings are scheduled for the rest of this week?"*
+  **Expected:** `🔧 list_committee_hearings(...)` then a day-by-day list (Judiciary, Commerce, Intelligence, Aging, Veterans' Affairs, Armed Services, HSGAC, HELP…) citing `senate.gov/.../hearings.xml`.
+  **Say:** "The model *decided* to call the tool, read live data, and cited the source. That's this week's actual schedule."
+- **`r2 = ask(...)`:** follow-up: chair and ranking member of Judiciary and the ranking member's other committees.
+  **Expected:** tools `get_committee` → `find_senator_committees`; Grassley (Chair), Durbin (Ranking), plus Durbin's other assignments with sources.
+  **Say:** "Multi-turn, multi-step: it chained two tools on its own, and remembered the context from the previous question."
+- **`r3 = ask(...)`:** S. 5 status.
+  **Expected:** `get_bill` → Laken Riley Act, Sen. Britt, 53 cosponsors, Public Law 119-1 (latest action 2025-01-29).
+
+### 3d. Section 4, "RAG" (3 min)
+- **Vector store cell:** downloads the enrolled text of S. 5 from GovInfo into a **vector store** that Llama Stack manages (embeddings run on-cluster, CPU).
+- **`r4 = ask(...)`:** *"What must DHS do…? Who sponsored it and how do I contact their office?"*
+  **Expected:** `📄 file_search` calls over the bill text **plus** `🔧 get_bill` and `🔧 list_senators`, then an answer that quotes the bill, names Sen. Britt and gives her office phone, with citations.
+  **Say:** "Document knowledge *and* live systems in one answer. Swap the bill for your office's policy manuals, CRS reports or constituent-case data, and the documents never leave this cluster."
+
+**Wrap Act 3:** "About 20 lines of standard OpenAI-style code. No AI platform team ticket was needed. The developer got a key, a workbench and an agent API, and governance came along automatically."
+
+---
+
+## Close (2 min)
+
+**Say:**
+1. **Serve once, share safely.** One GPU pool, a model catalog, personal keys.
+2. **Fair and accountable.** Per-tier model access and token budgets enforced at the gateway, with attribution for chargeback.
+3. **Developers move fast inside the guardrails.** Llama Stack + MCP + RAG on the same platform.
+4. **Your infrastructure, your data.** Runs anywhere OpenShift runs, including air-gapped and FIPS environments.
+
+Architecture, if asked:
+```
+ Staff / Developers / Apps ──(personal API key)──►  MaaS Gateway  (Gateway API + Red Hat Connectivity Link)
+                                                    │  Authorino: key → user → group → allowed models     (401/403)
+                                                    │  Limitador: tokens/min per subscription per model    (429)
+                                                    ▼
+             ┌──────────── KServe LLMInferenceService (vLLM) on GPU nodes ────────────┐
+             │ Granite 3.3 8B │ Granite 4 Tiny │ gpt-oss 20B │ Qwen3 Coder │ Guardian │
+             └─────────────────────────────────────────────────────────────────────────┘
+                                                    ▲
+ Developer workbench ──► Llama Stack (agents, RAG, vector store, embeddings) ──► MCP: senate-data (senate.gov, GovInfo)
+```
+
+---
+
+## If something breaks
+
+| Symptom | Likely cause | Fix (fast) |
+|---|---|---|
+| `000` / no response from `demo.sh` | Laptop/VPN network blip | Re-run the command. Check `curl -s https://maas.apps.aromerot.redhat-openshift.com/maas-api/health` |
+| 403 for a model that should work | Tier change < 60 s ago (auth cache) | Wait 60 s and retry |
+| Burst never hits 429 | Window didn't reset, or the model is slow | Wait 60 s; run `WAVE=10 ./demo.sh burst senate-staffer` |
+| Agent cell returns `500 … Too Many Requests` | Developer exhausted their gpt-oss budget (agents use ~10K tokens per step) | Wait 60 s and re-run the cell. *Talking point: budgets apply to agents too.* |
+| Agent answers without calling tools | Model choice (Granite models don't do MCP tool calls reliably here) | Keep `AGENT_MODEL = "maas-gpt-oss-20b/gpt-oss-20b"` |
+| Notebook can't reach Llama Stack | NetworkPolicy | Check `spec.network.allowedFrom.namespaces` includes `senate-demo-dev` in `03-agents/10-llama-stack.yaml` |
+| A GPU node is gone | Scaled down / AWS reclaimed | `./demo.sh gpu-up`, but capacity is **not guaranteed**. Use `01-gpu/zone-hunt.sh` to search across instance types and zones |
+| Workbench stopped | Idle culling | Dashboard → `senate-demo-dev` → start **Senate Agent Lab** (~1 min) |
+
+---
+
+## Likely questions
+
+**Does any data leave the cluster?** No model calls leave the cluster. The only outbound calls in this demo are the MCP tool fetching *public* senate.gov / GovInfo pages, and that's a tool choice, not a platform requirement. Internal MCP servers work the same way.
+
+**Can this run air-gapped or with FIPS?** Yes. OpenShift and OpenShift AI support disconnected installs, models ship as OCI images (mirrorable), and OpenShift runs in FIPS mode. (We've validated FIPS 140-3 on ROSA GovCloud for other workloads.)
+
+**How do budgets map to chargeback?** Each subscription carries `organizationId` and `costCenter`; usage is attributed per user, model and subscription. MaaS exports metrics for showback dashboards.
+
+**Can we also offer commercial models (OpenAI, Anthropic, Azure) under the same governance?** Yes. MaaS has an `ExternalModel` resource, so external providers sit behind the same keys, tiers and limits, and the platform holds the provider credentials, not the user.
+
+**How are keys managed?** Self-service in the dashboard, hashed at rest, maximum 90-day expiry (configurable), and revocable. Identity comes from your existing IdP (Entra ID, Okta, Keycloak, LDAP).
+
+**Guardrails?** Granite Guardian is deployed for harm/risk detection; TrustyAI guardrails and Llama Stack shields plug it in front of agents.
+
+**Why several models?** Right-sizing: small models for everyday staff work (cheap, fast), larger reasoning models for agents, specialized models for code. The platform lets you route each tier to the right cost/quality point.
+
+**What does the developer need to install?** Nothing beyond a standard Python SDK. The workbench is provisioned by the platform.
+
+---
+
+## After the demo: cost & teardown
+
+GPU nodes cost money every hour they run.
+
+```bash
+./demo.sh gpu-down       # scale senate-demo GPU MachineSets to 0 (models go Pending)
+./demo.sh gpu-up         # bring them back (~20 min; AWS capacity NOT guaranteed)
+```
+
+Full cleanup (everything created for this demo carries `app.kubernetes.io/part-of=senate-demo`):
+```bash
+oc get all,cm,secret,pvc,llminferenceservice,maasmodelref -A -l app.kubernetes.io/part-of=senate-demo
+oc delete maassubscription,maasauthpolicy -n models-as-a-service -l app.kubernetes.io/part-of=senate-demo
+oc delete ns senate-demo senate-demo-models senate-demo-agents senate-demo-dev
+oc delete machinesets.machine.openshift.io -n openshift-machine-api -l app.kubernetes.io/part-of=senate-demo
+oc delete group senate-demo-staff senate-demo-developers senate-demo-aicoe
+```
+Shared, cluster-level changes (operators, the MaaS gateway, the OAuth identity provider, dashboard flags) are listed in `00-cluster/` and `05-identity/`, with notes on reverting them. They're labeled `senate-demo/scope=cluster-infra` where possible; remove those deliberately, since other workloads may come to depend on them.
+
+**Expiry dates to watch:** wildcard TLS cert **24 Dec 2026**; Llama Stack service MaaS key **8 Mar 2027**.

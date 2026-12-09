@@ -1,0 +1,123 @@
+{
+  "apiVersion": "machine.openshift.io/v1beta1",
+  "kind": "MachineSet",
+  "metadata": {
+    "name": "aromerot-hqjv7-senate-demo-gpu-g5-12xlarge-us-east-1f",
+    "namespace": "openshift-machine-api",
+    "labels": {
+      "machine.openshift.io/cluster-api-cluster": "aromerot-hqjv7",
+      "app.kubernetes.io/part-of": "senate-demo"
+    }
+  },
+  "spec": {
+    "replicas": 1,
+    "selector": {
+      "matchLabels": {
+        "machine.openshift.io/cluster-api-cluster": "aromerot-hqjv7",
+        "machine.openshift.io/cluster-api-machineset": "aromerot-hqjv7-senate-demo-gpu-g5-12xlarge-us-east-1f"
+      }
+    },
+    "template": {
+      "metadata": {
+        "labels": {
+          "machine.openshift.io/cluster-api-cluster": "aromerot-hqjv7",
+          "machine.openshift.io/cluster-api-machine-role": "worker",
+          "machine.openshift.io/cluster-api-machine-type": "worker",
+          "machine.openshift.io/cluster-api-machineset": "aromerot-hqjv7-senate-demo-gpu-g5-12xlarge-us-east-1f",
+          "app.kubernetes.io/part-of": "senate-demo"
+        }
+      },
+      "spec": {
+        "lifecycleHooks": {},
+        "metadata": {
+          "labels": {
+            "senate-demo/gpu": "true",
+            "app.kubernetes.io/part-of": "senate-demo"
+          }
+        },
+        "providerSpec": {
+          "value": {
+            "ami": {
+              "id": "ami-0cfee5c75598efd94"
+            },
+            "apiVersion": "machine.openshift.io/v1beta1",
+            "blockDevices": [
+              {
+                "ebs": {
+                  "encrypted": true,
+                  "iops": 0,
+                  "kmsKey": {
+                    "arn": ""
+                  },
+                  "volumeSize": 2000,
+                  "volumeType": "gp3"
+                }
+              }
+            ],
+            "capacityReservationId": "",
+            "credentialsSecret": {
+              "name": "aws-cloud-credentials"
+            },
+            "deviceIndex": 0,
+            "iamInstanceProfile": {
+              "id": "aromerot-hqjv7-worker-profile"
+            },
+            "instanceType": "g5.12xlarge",
+            "kind": "AWSMachineProviderConfig",
+            "metadata": {},
+            "metadataServiceOptions": {},
+            "placement": {
+              "availabilityZone": "us-east-1f",
+              "region": "us-east-1"
+            },
+            "securityGroups": [
+              {
+                "filters": [
+                  {
+                    "name": "tag:Name",
+                    "values": [
+                      "aromerot-hqjv7-node"
+                    ]
+                  }
+                ]
+              },
+              {
+                "filters": [
+                  {
+                    "name": "tag:Name",
+                    "values": [
+                      "aromerot-hqjv7-lb"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "subnet": {
+              "filters": [
+                {
+                  "name": "tag:Name",
+                  "values": [
+                    "aromerot-hqjv7-subnet-private-us-east-1f"
+                  ]
+                }
+              ]
+            },
+            "tags": [
+              {
+                "name": "kubernetes.io/cluster/aromerot-hqjv7",
+                "value": "owned"
+              },
+              {
+                "name": "senate-demo",
+                "value": "true"
+              }
+            ],
+            "userDataSecret": {
+              "name": "worker-user-data"
+            }
+          }
+        }
+      }
+    }
+  }
+}

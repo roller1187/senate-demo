@@ -1,0 +1,138 @@
+# Access: which groups may call which models (403 otherwise)
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSAuthPolicy
+metadata:
+  name: senate-demo-access-general
+  namespace: models-as-a-service
+  labels: {app.kubernetes.io/part-of: senate-demo}
+  annotations: {openshift.io/description: "General-purpose assistant models for all Senate personas"}
+spec:
+  modelRefs:
+  - name: granite-3-3-8b-instruct
+    namespace: senate-demo-models
+  subjects:
+    groups:
+    - name: senate-demo-staff
+    - name: senate-demo-developers
+    - name: senate-demo-aicoe
+  meteringMetadata: {organizationId: us-senate-demo, costCenter: senate-demo}
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSAuthPolicy
+metadata:
+  name: senate-demo-access-agents
+  namespace: models-as-a-service
+  labels: {app.kubernetes.io/part-of: senate-demo}
+  annotations: {openshift.io/description: "Agent / tool-calling and coding models for developers"}
+spec:
+  modelRefs:
+  - name: granite-4-0-h-tiny
+    namespace: senate-demo-models
+  - name: gpt-oss-20b
+    namespace: senate-demo-models
+  - name: qwen3-coder-next-nvfp4
+    namespace: demo-models
+  subjects:
+    groups:
+    - name: senate-demo-developers
+    - name: senate-demo-aicoe
+  meteringMetadata: {organizationId: us-senate-demo, costCenter: senate-demo}
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSAuthPolicy
+metadata:
+  name: senate-demo-access-premium
+  namespace: models-as-a-service
+  labels: {app.kubernetes.io/part-of: senate-demo}
+  annotations: {openshift.io/description: "Platform-only models (guardrails)"}
+spec:
+  modelRefs:
+  - name: granite-guardian-3-2-5b
+    namespace: senate-demo-models
+  subjects:
+    groups:
+    - name: senate-demo-aicoe
+  meteringMetadata: {organizationId: us-senate-demo, costCenter: senate-demo}
+---
+# Tiers: token budgets per model per group
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSSubscription
+metadata:
+  name: senate-demo-staff
+  namespace: models-as-a-service
+  labels: {app.kubernetes.io/part-of: senate-demo}
+  annotations: {openshift.io/display-name: "Senate Staff (Basic)"}
+spec:
+  owner:
+    groups: [{name: senate-demo-staff}]
+  priority: 10
+  modelRefs:
+  - name: granite-3-3-8b-instruct
+    namespace: senate-demo-models
+    tokenRateLimits:
+    - {limit: 5000, window: 1m}
+  tokenMetadata: {organizationId: us-senate-demo, costCenter: senate-staff}
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSSubscription
+metadata:
+  name: senate-demo-developers
+  namespace: models-as-a-service
+  labels: {app.kubernetes.io/part-of: senate-demo}
+  annotations: {openshift.io/display-name: "Committee Developers (Standard)"}
+spec:
+  owner:
+    groups: [{name: senate-demo-developers}]
+  priority: 20
+  modelRefs:
+  - name: granite-3-3-8b-instruct
+    namespace: senate-demo-models
+    tokenRateLimits:
+    - {limit: 50000, window: 1m}
+  - name: granite-4-0-h-tiny
+    namespace: senate-demo-models
+    tokenRateLimits:
+    - {limit: 50000, window: 1m}
+  - name: gpt-oss-20b
+    namespace: senate-demo-models
+    tokenRateLimits:
+    - {limit: 250000, window: 1m}   # agents are token-hungry (tool schemas + results each step)
+  - name: qwen3-coder-next-nvfp4
+    namespace: demo-models
+    tokenRateLimits:
+    - {limit: 20000, window: 1m}
+  tokenMetadata: {organizationId: us-senate-demo, costCenter: committee-dev}
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSSubscription
+metadata:
+  name: senate-demo-aicoe
+  namespace: models-as-a-service
+  labels: {app.kubernetes.io/part-of: senate-demo}
+  annotations: {openshift.io/display-name: "AI Center of Excellence (Premium)"}
+spec:
+  owner:
+    groups: [{name: senate-demo-aicoe}]
+  priority: 30
+  modelRefs:
+  - name: granite-3-3-8b-instruct
+    namespace: senate-demo-models
+    tokenRateLimits:
+    - {limit: 500000, window: 1m}
+  - name: granite-4-0-h-tiny
+    namespace: senate-demo-models
+    tokenRateLimits:
+    - {limit: 500000, window: 1m}
+  - name: gpt-oss-20b
+    namespace: senate-demo-models
+    tokenRateLimits:
+    - {limit: 500000, window: 1m}
+  - name: qwen3-coder-next-nvfp4
+    namespace: demo-models
+    tokenRateLimits:
+    - {limit: 500000, window: 1m}
+  - name: granite-guardian-3-2-5b
+    namespace: senate-demo-models
+    tokenRateLimits:
+    - {limit: 500000, window: 1m}
+  tokenMetadata: {organizationId: us-senate-demo, costCenter: ai-coe}

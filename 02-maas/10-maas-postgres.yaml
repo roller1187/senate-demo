@@ -1,0 +1,62 @@
+# PostgreSQL backing the OpenShift AI MaaS API (API keys, subscriptions)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: senate-demo
+  labels:
+    app.kubernetes.io/part-of: senate-demo
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: maas-postgres
+  namespace: senate-demo
+  labels: {app.kubernetes.io/part-of: senate-demo, app.kubernetes.io/name: maas-postgres}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 10Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: maas-postgres
+  namespace: senate-demo
+  labels: {app.kubernetes.io/part-of: senate-demo, app.kubernetes.io/name: maas-postgres}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app.kubernetes.io/name: maas-postgres}}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/part-of: senate-demo, app.kubernetes.io/name: maas-postgres}
+    spec:
+      containers:
+      - name: postgres
+        image: registry.redhat.io/rhel9/postgresql-16:latest
+        ports: [{containerPort: 5432, name: postgres}]
+        envFrom: [{secretRef: {name: maas-postgres}}]
+        volumeMounts: [{name: data, mountPath: /var/lib/pgsql/data}]
+        readinessProbe:
+          exec: {command: ["/usr/libexec/check-container"]}
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          exec: {command: ["/usr/libexec/check-container", "--live"]}
+          initialDelaySeconds: 60
+          periodSeconds: 20
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {cpu: "1", memory: 1Gi}
+      volumes:
+      - name: data
+        persistentVolumeClaim: {claimName: maas-postgres}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: maas-postgres
+  namespace: senate-demo
+  labels: {app.kubernetes.io/part-of: senate-demo, app.kubernetes.io/name: maas-postgres}
+spec:
+  selector: {app.kubernetes.io/name: maas-postgres}
+  ports: [{port: 5432, targetPort: 5432, name: postgres}]

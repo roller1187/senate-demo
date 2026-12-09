@@ -1,0 +1,70 @@
+# Developer workbench (Jupyter, CPU) for the senate-developer persona
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: senate-agent-lab-storage
+  namespace: senate-demo-dev
+  labels: {app.kubernetes.io/part-of: senate-demo, opendatahub.io/dashboard: "true"}
+  annotations: {openshift.io/display-name: senate-agent-lab-storage}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 20Gi}}
+---
+apiVersion: kubeflow.org/v1
+kind: Notebook
+metadata:
+  name: senate-agent-lab
+  namespace: senate-demo-dev
+  labels:
+    app: senate-agent-lab
+    app.kubernetes.io/part-of: senate-demo
+    opendatahub.io/dashboard: "true"
+    opendatahub.io/odh-managed: "true"
+    opendatahub.io/user: senate-developer
+  annotations:
+    openshift.io/display-name: "Senate Agent Lab"
+    openshift.io/description: "Build agents with Llama Stack + MCP tools on OpenShift AI MaaS"
+    notebooks.opendatahub.io/inject-auth: "true"
+    notebooks.opendatahub.io/last-image-selection: "s2i-generic-data-science-notebook:3.4"
+    notebooks.opendatahub.io/last-size-selection: "Small"
+    opendatahub.io/image-display-name: "Jupyter | Data Science | CPU | Python 3.12"
+    opendatahub.io/username: senate-developer
+    opendatahub.io/workbench-image-namespace: redhat-ods-applications
+spec:
+  template:
+    spec:
+      enableServiceLinks: false
+      containers:
+      - name: senate-agent-lab
+        image: image-registry.openshift-image-registry.svc:5000/redhat-ods-applications/s2i-generic-data-science-notebook:3.4
+        imagePullPolicy: Always
+        workingDir: /opt/app-root/src
+        ports: [{containerPort: 8888, name: notebook-port, protocol: TCP}]
+        env:
+        - {name: NOTEBOOK_ARGS, value: "--ServerApp.port=8888 --ServerApp.token='' --ServerApp.password='' --ServerApp.base_url=/notebook/senate-demo-dev/senate-agent-lab --ServerApp.quit_button=False"}
+        - {name: JUPYTER_IMAGE, value: "image-registry.openshift-image-registry.svc:5000/redhat-ods-applications/s2i-generic-data-science-notebook:3.4"}
+        # Demo endpoints (developer supplies their own MaaS API key)
+        - {name: MAAS_URL, value: "https://maas.apps.aromerot.redhat-openshift.com"}
+        - {name: LLAMA_STACK_URL, value: "http://senate-llama-stack-service.senate-demo-agents.svc.cluster.local:8321"}
+        - {name: SENATE_MCP_URL, value: "http://mcp-senate-data.senate-demo-agents.svc.cluster.local:8000/mcp"}
+        resources:
+          requests: {cpu: "1", memory: 4Gi}
+          limits: {cpu: "2", memory: 8Gi}
+        livenessProbe:
+          httpGet: {path: /notebook/senate-demo-dev/senate-agent-lab/api, port: notebook-port, scheme: HTTP}
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet: {path: /notebook/senate-demo-dev/senate-agent-lab/api, port: notebook-port, scheme: HTTP}
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          failureThreshold: 3
+        volumeMounts:
+        - {name: senate-agent-lab-storage, mountPath: /opt/app-root/src/}
+        - {name: shm, mountPath: /dev/shm}
+      volumes:
+      - name: senate-agent-lab-storage
+        persistentVolumeClaim: {claimName: senate-agent-lab-storage}
+      - name: shm
+        emptyDir: {medium: Memory}
