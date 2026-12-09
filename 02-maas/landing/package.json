@@ -1,0 +1,12 @@
+{
+  "name": "senate-demo-maas-landing",
+  "private": true,
+  "description": "Static MaaS landing page built with the Red Hat Design System (self-hosted assets, no external CDN)",
+  "dependencies": {
+    "@rhds/elements": "5.0.0",
+    "@rhds/tokens": "3.2.0",
+    "@fontsource/red-hat-display": "^5.2.0",
+    "@fontsource/red-hat-text": "^5.2.0",
+    "@fontsource/red-hat-mono": "^5.2.0"
+  }
+}

@@ -1,67 +1,229 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Models-as-a-Service · OpenShift AI</title>
-<style>
- :root{--red:#ee0000;--ink:#151515;--muted:#6a6e73;--line:#d2d2d2;--bg:#f5f5f5}
- *{box-sizing:border-box}body{margin:0;font-family:"Red Hat Text","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
- header{background:#151515;color:#fff;padding:28px 40px;border-bottom:4px solid var(--red)}
- header h1{margin:0;font-family:"Red Hat Display",Arial,sans-serif;font-weight:600;font-size:28px}
- header p{margin:6px 0 0;color:#c7c7c7}
- main{max-width:1080px;margin:0 auto;padding:32px 40px}
- h2{font-family:"Red Hat Display",Arial,sans-serif;font-size:20px;margin:32px 0 12px}
- table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}
- th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
- th{background:#fafafa;font-weight:600}
- code,pre{font-family:"Red Hat Mono",Menlo,monospace;font-size:13px}
- pre{background:#151515;color:#e0e0e0;padding:16px;border-radius:4px;overflow:auto}
- .tiers td:nth-child(n+2){text-align:center}
- .yes{color:#3e8635;font-weight:600}.no{color:var(--muted)}
- .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
- .card{background:#fff;border:1px solid var(--line);border-top:3px solid var(--red);padding:16px}
- .card h3{margin:0 0 6px;font-size:16px}.card p{margin:0;color:var(--muted);font-size:14px}
- a{color:#0066cc}
- footer{color:var(--muted);font-size:12px;padding:24px 40px;text-align:center}
-</style></head><body>
-<header><h1>Models-as-a-Service</h1><p>Governed, on-cluster generative AI for Senate offices · Red Hat OpenShift AI</p></header>
-<main>
- <div class="cards">
-  <div class="card"><h3>1 · Get a key</h3><p>Sign in to the <a href="https://rhods-dashboard-redhat-ods-applications.apps.aromerot.redhat-openshift.com">OpenShift AI dashboard</a> → <b>Gen AI studio → API keys</b>. Keys are personal and tied to your tier.</p></div>
-  <div class="card"><h3>2 · Pick a model</h3><p>Every model is an OpenAI-compatible endpoint. Use any OpenAI SDK, LangChain, LlamaIndex or IDE assistant.</p></div>
-  <div class="card"><h3>3 · Build</h3><p>Agents, tools (MCP) and RAG run on Llama Stack in your project. Data and prompts stay on the cluster.</p></div>
- </div>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Models-as-a-Service · Red Hat OpenShift AI</title>
 
- <h2>Model catalog</h2>
- <table><tr><th>Model</th><th>Endpoint (append <code>/v1/chat/completions</code>)</th><th>Good for</th></tr>
-  <tr><td>Granite 3.3 8B Instruct</td><td><code>/senate-demo-models/granite-3-3-8b-instruct</code></td><td>Drafting, summarization, Q&amp;A</td></tr>
-  <tr><td>Granite 4.0 H Tiny</td><td><code>/senate-demo-models/granite-4-0-h-tiny</code></td><td>Fast, efficient general tasks</td></tr>
-  <tr><td>gpt-oss 20B</td><td><code>/senate-demo-models/gpt-oss-20b</code></td><td>Reasoning and tool-calling agents</td></tr>
-  <tr><td>Qwen3 Coder Next</td><td><code>/demo-models/qwen3-coder-next-nvfp4</code></td><td>Code generation and review</td></tr>
-  <tr><td>Granite Guardian 3.2 5B</td><td><code>/senate-demo-models/granite-guardian-3-2-5b</code></td><td>Guardrails: harm and risk detection</td></tr>
- </table>
+  <!-- Red Hat Design System: tokens, fonts and element styles are all served from this container (no external CDN) -->
+  <link rel="stylesheet" href="/_landing/m/@rhds/tokens/css/global.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-display/400.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-display/500.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-text/400.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-text/500.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-mono/400.css">
+  <link rel="stylesheet" href="/_landing/m/@rhds/elements/elements/rh-table/rh-table-lightdom.css">
+  <link rel="stylesheet" href="/_landing/m/@rhds/elements/elements/rh-code-block/rh-code-block-lightdom.css">
+  <link rel="stylesheet" href="/_landing/m/@rhds/elements/elements/rh-footer/rh-footer-universal-lightdom.css">
+  <link rel="stylesheet" href="/_landing/m/@rhds/elements/elements/rh-footer/rh-footer-lightdom-undefined.css">
 
- <h2>Subscription tiers (tokens per minute)</h2>
- <table class="tiers"><tr><th>Tier</th><th>Granite 8B</th><th>Granite 4 Tiny</th><th>gpt-oss 20B</th><th>Qwen3 Coder</th><th>Guardian</th></tr>
-  <tr><td>Senate Staff (Basic)</td><td class="yes">5K</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
-  <tr><td>Committee Developers (Standard)</td><td class="yes">50K</td><td class="yes">50K</td><td class="yes">250K</td><td class="yes">20K</td><td class="no">–</td></tr>
-  <tr><td>AI Center of Excellence (Premium)</td><td class="yes">500K</td><td class="yes">500K</td><td class="yes">500K</td><td class="yes">500K</td><td class="yes">500K</td></tr>
- </table>
+  <script type="importmap">
+  {
+    "imports": {
+      "@rhds/elements/": "/_landing/m/@rhds/elements/elements/",
+      "@rhds/elements/lib/": "/_landing/m/@rhds/elements/lib/",
+      "@rhds/icons": "/_landing/m/@rhds/icons/icons.js",
+      "@rhds/icons/": "/_landing/m/@rhds/icons/",
+      "@rhds/tokens/media.js": "/_landing/m/@rhds/tokens/js/media.js",
+      "@rhds/tokens/": "/_landing/m/@rhds/tokens/",
+      "@patternfly/pfe-core": "/_landing/m/@patternfly/pfe-core/core.js",
+      "@patternfly/pfe-core/": "/_landing/m/@patternfly/pfe-core/",
+      "@lit/context": "/_landing/m/@lit/context/index.js",
+      "@lit/reactive-element": "/_landing/m/@lit/reactive-element/reactive-element.js",
+      "@lit/reactive-element/": "/_landing/m/@lit/reactive-element/",
+      "lit": "/_landing/m/lit/index.js",
+      "lit/": "/_landing/m/lit/",
+      "lit-element/lit-element.js": "/_landing/m/lit-element/lit-element.js",
+      "lit-element/": "/_landing/m/lit-element/",
+      "lit-html": "/_landing/m/lit-html/lit-html.js",
+      "lit-html/": "/_landing/m/lit-html/",
+      "tslib": "/_landing/m/tslib/tslib.es6.mjs",
+      "prism-esm": "/_landing/m/prism-esm/prism.js",
+      "prism-esm/": "/_landing/m/prism-esm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import '@rhds/elements/rh-surface/rh-surface.js';
+    import '@rhds/elements/rh-cta/rh-cta.js';
+    import '@rhds/elements/rh-card/rh-card.js';
+    import '@rhds/elements/rh-table/rh-table.js';
+    import '@rhds/elements/rh-tag/rh-tag.js';
+    import '@rhds/elements/rh-tabs/rh-tabs.js';
+    import '@rhds/elements/rh-code-block/rh-code-block.js';
+    import '@rhds/elements/rh-alert/rh-alert.js';
+    import '@rhds/elements/rh-footer/rh-footer-universal.js';
+  </script>
 
- <h2>Quick start</h2>
-<pre>export MAAS_API_KEY=sk-oai-...   # from Gen AI studio → API keys
+  <style>
+    body {
+      margin: 0;
+      font-family: var(--rh-font-family-body-text);
+      color: var(--rh-color-text-primary);
+      background: var(--rh-color-surface-lightest);
+    }
+    .container { max-width: 1140px; margin-inline: auto; padding-inline: var(--rh-space-2xl); }
+    h1, h2, h3 { font-family: var(--rh-font-family-heading); font-weight: var(--rh-font-weight-heading-medium); }
+    code { font-family: var(--rh-font-family-code); }
 
-# what can I use?
-curl -s https://maas.apps.aromerot.redhat-openshift.com/v1/models -H "Authorization: Bearer $MAAS_API_KEY"
+    .masthead { padding-block: var(--rh-space-4xl) var(--rh-space-3xl); border-block-end: var(--rh-border-width-lg) solid var(--rh-color-brand-red); }
+    .masthead .eyebrow { margin: 0; text-transform: uppercase; letter-spacing: .08em; font-size: var(--rh-font-size-body-text-sm); color: var(--rh-color-text-secondary); }
+    .masthead h1 { font-size: var(--rh-font-size-heading-xl); margin-block: var(--rh-space-sm) var(--rh-space-md); }
+    .masthead p.lede { font-size: var(--rh-font-size-body-text-lg); max-width: 60ch; margin-block-end: var(--rh-space-xl); }
+    .ctas { display: flex; gap: var(--rh-space-lg); flex-wrap: wrap; }
 
-# chat
+    section { padding-block: var(--rh-space-3xl) 0; }
+    section h2 { font-size: var(--rh-font-size-heading-md); margin-block: 0 var(--rh-space-lg); }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--rh-space-xl); }
+    .steps h3 { margin: 0; font-size: var(--rh-font-size-heading-xs); }
+    .muted { color: var(--rh-color-text-secondary); }
+    td.center, th.center { text-align: center; }
+    rh-alert { margin-block-start: var(--rh-space-xl); }
+    rh-footer-universal { margin-block-start: var(--rh-space-4xl); }
+  </style>
+</head>
+<body>
+
+  <rh-surface color-palette="darkest">
+    <header class="masthead">
+      <div class="container">
+        <p class="eyebrow">Red Hat OpenShift AI · Senate demo environment</p>
+        <h1>Models-as-a-Service</h1>
+        <p class="lede">Governed, on-cluster generative AI. Models are served once on shared GPUs; every office gets personal API keys, the right models for its tier, and a fair token budget.</p>
+        <div class="ctas">
+          <rh-cta variant="primary"><a href="https://rhods-dashboard-redhat-ods-applications.apps.aromerot.redhat-openshift.com">Open the OpenShift AI dashboard</a></rh-cta>
+          <rh-cta><a href="#quick-start">Quick start</a></rh-cta>
+        </div>
+      </div>
+    </header>
+  </rh-surface>
+
+  <main class="container">
+
+    <section aria-labelledby="how">
+      <h2 id="how">How it works</h2>
+      <div class="steps">
+        <rh-card>
+          <h3 slot="header">1 · Get a key</h3>
+          <p>Sign in to the OpenShift AI dashboard and open <strong>Gen AI studio → API keys</strong>. Keys are personal, tied to your subscription tier, and revocable.</p>
+        </rh-card>
+        <rh-card>
+          <h3 slot="header">2 · Pick a model</h3>
+          <p>Every model is an <strong>OpenAI-compatible</strong> endpoint. Use any OpenAI SDK, LangChain, LlamaIndex or IDE assistant unchanged.</p>
+        </rh-card>
+        <rh-card>
+          <h3 slot="header">3 · Build</h3>
+          <p>Agents, MCP tools and RAG run on <strong>Llama Stack</strong> in your project. Prompts and data never leave the cluster.</p>
+        </rh-card>
+      </div>
+    </section>
+
+    <section aria-labelledby="catalog">
+      <h2 id="catalog">Model catalog</h2>
+      <rh-table>
+        <table>
+          <thead>
+            <tr><th scope="col">Model</th><th scope="col">Endpoint (append <code>/v1/chat/completions</code>)</th><th scope="col">Good for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Granite 3.3 8B Instruct <rh-tag compact color="red">IBM Granite</rh-tag></td><td><code>/senate-demo-models/granite-3-3-8b-instruct</code></td><td>Drafting, summarization, Q&amp;A</td></tr>
+            <tr><td>Granite 4.0 H Tiny <rh-tag compact color="red">IBM Granite</rh-tag></td><td><code>/senate-demo-models/granite-4-0-h-tiny</code></td><td>Fast, efficient general tasks</td></tr>
+            <tr><td>gpt-oss 20B <rh-tag compact color="purple">Agents</rh-tag></td><td><code>/senate-demo-models/gpt-oss-20b</code></td><td>Reasoning and tool-calling agents</td></tr>
+            <tr><td>Qwen3 Coder Next <rh-tag compact color="teal">Code</rh-tag></td><td><code>/demo-models/qwen3-coder-next-nvfp4</code></td><td>Code generation and review</td></tr>
+            <tr><td>Granite Guardian 3.2 5B <rh-tag compact color="orange">Guardrails</rh-tag></td><td><code>/senate-demo-models/granite-guardian-3-2-5b</code></td><td>Harm and risk detection</td></tr>
+          </tbody>
+        </table>
+      </rh-table>
+    </section>
+
+    <section aria-labelledby="tiers">
+      <h2 id="tiers">Subscription tiers <span class="muted">(tokens per minute)</span></h2>
+      <rh-table>
+        <table>
+          <thead>
+            <tr><th scope="col">Tier</th><th scope="col" class="center">Granite 8B</th><th scope="col" class="center">Granite 4 Tiny</th><th scope="col" class="center">gpt-oss 20B</th><th scope="col" class="center">Qwen3 Coder</th><th scope="col" class="center">Guardian</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Senate Staff <rh-tag compact>Basic</rh-tag></td><td class="center">5K</td><td class="center muted">–</td><td class="center muted">–</td><td class="center muted">–</td><td class="center muted">–</td></tr>
+            <tr><td>Committee Developers <rh-tag compact color="blue">Standard</rh-tag></td><td class="center">50K</td><td class="center">50K</td><td class="center">250K</td><td class="center">20K</td><td class="center muted">–</td></tr>
+            <tr><td>AI Center of Excellence <rh-tag compact color="purple">Premium</rh-tag></td><td class="center">500K</td><td class="center">500K</td><td class="center">500K</td><td class="center">500K</td><td class="center">500K</td></tr>
+          </tbody>
+        </table>
+      </rh-table>
+    </section>
+
+    <section aria-labelledby="quick-start" id="quick-start">
+      <h2>Quick start</h2>
+      <rh-tabs>
+        <rh-tab slot="tab">curl</rh-tab>
+        <rh-tab-panel>
+          <rh-code-block highlighting="client" language="bash" full-height>
+            <script type="text/plain">export MAAS_API_KEY=sk-oai-...   # from Gen AI studio → API keys
+
+# What can I use?
+curl -s https://maas.apps.aromerot.redhat-openshift.com/v1/models \
+  -H "Authorization: Bearer $MAAS_API_KEY"
+
+# Chat
 curl -s https://maas.apps.aromerot.redhat-openshift.com/senate-demo-models/granite-3-3-8b-instruct/v1/chat/completions \
   -H "Authorization: Bearer $MAAS_API_KEY" -H "Content-Type: application/json" \
-  -d '{"model":"granite-3-3-8b-instruct","messages":[{"role":"user","content":"What is a cloture vote?"}]}'
+  -d '{"model":"granite-3-3-8b-instruct","messages":[{"role":"user","content":"What is a cloture vote?"}]}'</script>
+          </rh-code-block>
+        </rh-tab-panel>
+        <rh-tab slot="tab">Python</rh-tab>
+        <rh-tab-panel>
+          <rh-code-block full-height>
+            <script type="text/plain">from openai import OpenAI
 
-# Python (OpenAI SDK)
+client = OpenAI(
+    base_url="https://maas.apps.aromerot.redhat-openshift.com/senate-demo-models/gpt-oss-20b/v1",
+    api_key=MAAS_API_KEY,
+)
+resp = client.chat.completions.create(
+    model="gpt-oss-20b",
+    messages=[{"role": "user", "content": "Summarize the Senate cloture rule."}],
+)
+print(resp.choices[0].message.content)</script>
+          </rh-code-block>
+        </rh-tab-panel>
+        <rh-tab slot="tab">Agents (Llama Stack)</rh-tab>
+        <rh-tab-panel>
+          <rh-code-block full-height>
+            <script type="text/plain">import json
 from openai import OpenAI
-client = OpenAI(base_url="https://maas.apps.aromerot.redhat-openshift.com/senate-demo-models/gpt-oss-20b/v1",
-                api_key=MAAS_API_KEY)</pre>
- <p>Responses: <b>401</b> missing or invalid key · <b>403</b> model not in your tier · <b>429</b> tier token budget exhausted (resets each minute).</p>
-</main>
-<footer>Red Hat OpenShift AI · Models-as-a-Service with Red Hat Connectivity Link (Authorino + Limitador) · demo environment</footer>
-</body></html>
+
+agent = OpenAI(
+    base_url="http://senate-llama-stack-service.senate-demo-agents.svc.cluster.local:8321/v1",
+    api_key="not-used",
+    default_headers={"X-LlamaStack-Provider-Data": json.dumps({"vllm_api_token": MAAS_API_KEY})},
+)
+r = agent.responses.create(
+    model="maas-gpt-oss-20b/gpt-oss-20b",
+    input="Which Senate committee hearings are scheduled this week?",
+    tools=[{"type": "mcp", "server_label": "senate", "require_approval": "never",
+            "server_url": "http://mcp-senate-data.senate-demo-agents.svc.cluster.local:8000/mcp"}],
+)
+print(r.output_text)</script>
+          </rh-code-block>
+        </rh-tab-panel>
+      </rh-tabs>
+
+      <rh-alert state="info">
+        <h3 slot="header">Response codes</h3>
+        <p><strong>401</strong> missing or invalid key · <strong>403</strong> model not in your tier · <strong>429</strong> tier token budget exhausted (resets every minute).</p>
+      </rh-alert>
+    </section>
+  </main>
+
+  <rh-footer-universal>
+    <h3 slot="links-primary" hidden>Red Hat legal and privacy links</h3>
+    <ul slot="links-primary">
+      <li><a href="https://www.redhat.com/en/technologies/cloud-computing/openshift/openshift-ai">Red Hat OpenShift AI</a></li>
+      <li><a href="https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed">Documentation</a></li>
+      <li><a href="https://ux.redhat.com/">Red Hat Design System</a></li>
+    </ul>
+    <rh-footer-copyright slot="links-secondary"></rh-footer-copyright>
+  </rh-footer-universal>
+
+</body>
+</html>

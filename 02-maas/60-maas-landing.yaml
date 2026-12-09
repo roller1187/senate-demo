@@ -1,4 +1,24 @@
-# Static landing page at https://maas.apps.aromerot.redhat-openshift.com/ (exact "/" only; API paths unaffected)
+# MaaS landing page (Red Hat Design System, self-hosted assets) at https://maas.apps.aromerot.redhat-openshift.com/
+# Routes only "/", "/index.html" and "/_landing/*"; all API paths keep the gateway's key auth.
+# Build: oc apply -f 60-maas-landing.yaml && oc start-build maas-landing -n senate-demo --from-dir=02-maas/landing --follow
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: maas-landing
+  namespace: senate-demo
+  labels: {app.kubernetes.io/part-of: senate-demo}
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: maas-landing
+  namespace: senate-demo
+  labels: {app.kubernetes.io/part-of: senate-demo}
+spec:
+  source: {type: Binary}
+  strategy: {type: Docker, dockerStrategy: {dockerfilePath: Containerfile}}
+  output: {to: {kind: ImageStreamTag, name: "maas-landing:latest"}}
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -10,21 +30,19 @@ spec:
   selector: {matchLabels: {app.kubernetes.io/name: maas-landing}}
   template:
     metadata:
+      annotations:
+        alpha.image.policy.openshift.io/resolve-names: "*"
       labels: {app.kubernetes.io/part-of: senate-demo, app.kubernetes.io/name: maas-landing}
     spec:
       containers:
       - name: nginx
-        image: registry.access.redhat.com/ubi9/nginx-124:latest
+        image: image-registry.openshift-image-registry.svc:5000/senate-demo/maas-landing:latest
         command: ["nginx", "-g", "daemon off;"]
         ports: [{containerPort: 8080, name: http}]
-        volumeMounts: [{name: html, mountPath: /opt/app-root/src}]
         resources:
           requests: {cpu: 10m, memory: 32Mi}
           limits: {cpu: 200m, memory: 128Mi}
         securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}, runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
-      volumes:
-      - name: html
-        configMap: {name: maas-landing-html}
 ---
 apiVersion: v1
 kind: Service
@@ -49,6 +67,7 @@ spec:
   - matches:
     - path: {type: Exact, value: /}
     - path: {type: Exact, value: /index.html}
+    - path: {type: PathPrefix, value: /_landing/}
     backendRefs:
     - {name: maas-landing, port: 8080}
 ---

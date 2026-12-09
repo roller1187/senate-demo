@@ -1,0 +1,20 @@
+# Build: install Red Hat Design System packages; serve them locally (works disconnected / air-gapped)
+FROM registry.access.redhat.com/ubi9/nodejs-22:latest AS deps
+WORKDIR /opt/app-root/src
+COPY package.json .
+RUN npm install --omit=dev --no-audit --no-fund
+
+FROM registry.access.redhat.com/ubi9/nginx-124:latest
+COPY nginx-mjs.conf /opt/app-root/etc/nginx.default.d/mjs.conf
+# only the runtime packages the page needs
+COPY --from=deps /opt/app-root/src/node_modules/@rhds        /opt/app-root/src/_landing/m/@rhds
+COPY --from=deps /opt/app-root/src/node_modules/@lit         /opt/app-root/src/_landing/m/@lit
+COPY --from=deps /opt/app-root/src/node_modules/@patternfly  /opt/app-root/src/_landing/m/@patternfly
+COPY --from=deps /opt/app-root/src/node_modules/@fontsource  /opt/app-root/src/_landing/m/@fontsource
+COPY --from=deps /opt/app-root/src/node_modules/lit          /opt/app-root/src/_landing/m/lit
+COPY --from=deps /opt/app-root/src/node_modules/lit-html     /opt/app-root/src/_landing/m/lit-html
+COPY --from=deps /opt/app-root/src/node_modules/lit-element  /opt/app-root/src/_landing/m/lit-element
+COPY --from=deps /opt/app-root/src/node_modules/tslib        /opt/app-root/src/_landing/m/tslib
+COPY --from=deps /opt/app-root/src/node_modules/prism-esm    /opt/app-root/src/_landing/m/prism-esm
+COPY index.html /opt/app-root/src/index.html
+CMD ["nginx", "-g", "daemon off;"]
