@@ -20,12 +20,13 @@ oc patch odhdashboardconfig odh-dashboard-config -n redhat-ods-applications --ty
 ```
 
 Known issues (RHOAI 3.4.6 with COO 1.5.3):
-- `cluster-prometheus-datasource` is rejected (`caCert` needs a namespace), so the monitoring status shows not Ready. The Usage tab
-  uses `kuadrant-prometheus-datasource` and works; the Cluster tab may be incomplete.
+- RHOAI can't create its default `cluster-prometheus-datasource` (`caCert` needs a namespace), which left the Cluster/Models
+  tabs showing "No datasource found … 'undefined'" and the monitoring status not Ready. `90-rhoai-observability-workarounds.yaml`
+  creates it with a valid schema; afterwards the monitoring status is Ready and all three tabs have data.
 - The operator rewrites PersesDashboard `dashboard-0-cluster-admin` ~1.3×/s (v1alpha1→v1alpha2 conversion never converges).
   Steady extra API load: on this shared cluster this, plus the stack install, overloaded 3× m6i.2xlarge masters
   (now m6i.4xlarge). Install on a control plane with headroom and watch it.
 
 Revert: remove the flag, restore `spec.monitoring` from `backup/dsci-monitoring.before.json`, wait for the collectors to go,
-then uninstall the OpenTelemetry operator (Subscription + CSV), delete the two workaround objects, and set
+then uninstall the OpenTelemetry operator (Subscription + CSV), delete the workaround objects (`-l senate-demo/workaround`), and set
 `spec.observability.enable=false` on Kuadrant and `spec.telemetry.enabled=false` on the Tenant.

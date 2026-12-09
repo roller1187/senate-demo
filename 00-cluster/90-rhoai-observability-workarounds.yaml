@@ -17,3 +17,27 @@ spec:
   - from:
     - namespaceSelector:
         matchLabels: {kubernetes.io/metadata.name: openshift-operators}
+---
+# 3) RHOAI 3.4.6 can't create its default datasource (caCert lacks a namespace under COO 1.5.3's Perses schema),
+#    so the Cluster/Models tabs show "No datasource found ... 'undefined'". Same object, valid schema.
+#    No bearer-token secret: Perses forwards the signed-in admin's token to Thanos, as for the MaaS Usage datasource.
+apiVersion: perses.dev/v1alpha2
+kind: PersesDatasource
+metadata:
+  name: cluster-prometheus-datasource
+  namespace: redhat-ods-monitoring
+  labels: {platform.opendatahub.io/part-of: monitoring, senate-demo/scope: cluster-infra, senate-demo/workaround: rhoai-346-cluster-datasource}
+spec:
+  client:
+    tls:
+      enable: true
+      caCert: {type: configmap, name: prometheus-web-tls-ca, namespace: redhat-ods-monitoring, certPath: service-ca.crt}
+  config:
+    default: true
+    display: {name: Cluster Prometheus, description: OpenShift Monitoring Thanos Querier - provides cluster-wide metrics}
+    plugin:
+      kind: PrometheusDatasource
+      spec:
+        proxy:
+          kind: HTTPProxy
+          spec: {url: "https://thanos-querier.openshift-monitoring.svc:9091"}
