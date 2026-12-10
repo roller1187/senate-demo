@@ -9,6 +9,8 @@
 | Cluster | `aromerot.redhat-openshift.com` (OpenShift 4.22, OpenShift AI 3.4) |
 | Helper | `./demo.sh` (run from the repo root; uses your `oc` login for admin views, throwaway logins for personas) |
 
+> **Presenting from two screens:** the lab guide at `https://maas.apps.aromerot.redhat-openshift.com/labs.html` (what to click and run, with deep links) and the speaker notes in `presenter/speaker-notes.pdf`. Both are generated from `presenter/flow.py` (`python3 presenter/flow.py`, then rebuild the landing image). This file stays the long-form reference; keep them in step.
+
 > **The story in one line:** *One governed platform where the AI team serves models once, every office gets fair, metered access with their own keys, and developers build tool-using agents on top, all on infrastructure the Senate controls.*
 
 ---
@@ -57,7 +59,7 @@ Use **three separate browser profiles or windows** (or one normal and two privat
 |---|---|---|
 | A | `https://maas.apps.aromerot.redhat-openshift.com/` (landing page) | n/a |
 | B | `https://console-openshift-console.apps.aromerot.redhat-openshift.com` | **you** (admin) |
-| C | `https://rhods-dashboard-redhat-ods-applications.apps.aromerot.redhat-openshift.com` | **you** (admin) |
+| C | `https://rh-ai.apps.aromerot.redhat-openshift.com` | **you** (admin) |
 | D | OpenShift AI dashboard | **senate-staffer** (login provider **senate-demo**) |
 | E | OpenShift AI dashboard → Projects → `senate-demo-dev` → workbench **Senate Agent Lab** → open | **senate-developer** |
 
@@ -256,11 +258,12 @@ Point at the three kinds of decision:
 
 **Optional live change** (policies hot-reload, no restart):
 ```bash
-export PATH=$HOME/bin:$PATH
 openshell policy update senate-agent --add-endpoint www.congress.gov:443:read-only:rest:enforce --binary /usr/bin/python3.12 --wait
 ./demo.sh sandbox "Fetch https://www.congress.gov and summarize it in one sentence."
 ```
-Then remove it again: re-apply the base with `openshell policy set senate-agent --policy 06-sandbox/senate-agent-policy.yaml --wait`. **[verify in dry run]**
+Then remove it again: `openshell policy update senate-agent --remove-endpoint www.congress.gov:443 --wait`.
+
+**Hands-on version:** in tab E, open `openshell-sandbox-lab.ipynb`. The agent tries the **Google Custom Search API** and is refused. Raw Python and `curl` show it's the policy, not the model. You open `www.googleapis.com` for Python only, watch Google answer (`400 API key not valid`), and close it again. Every revision is listed by `openshell policy list`. `openshell policy list senate-agent` shows every revision, so the change itself is audited.
 
 > **Presenter notes:** OpenShell is a Developer Preview in OpenShift AI 3.5. This cluster runs the midstream build (gateway `0.1.7-rhaiv.0`) on OpenShift AI 3.4, so present it as "what's coming", not a supported feature. Setup: `06-sandbox/README.md`.
 

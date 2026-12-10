@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Labs · Models-as-a-Service · Red Hat OpenShift AI</title>
+
+  <!-- Red Hat Design System: tokens, fonts and element styles are all served from this container (no external CDN) -->
+  <link rel="stylesheet" href="/_landing/m/@rhds/tokens/css/global.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-display/400.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-display/500.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-text/400.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-text/500.css">
+  <link rel="stylesheet" href="/_landing/m/@fontsource/red-hat-mono/400.css">
+  <link rel="stylesheet" href="/_landing/m/@rhds/elements/elements/rh-table/rh-table-lightdom.css">
+  <link rel="stylesheet" href="/_landing/m/@rhds/elements/elements/rh-code-block/rh-code-block-lightdom.css">
+  <link rel="stylesheet" href="/_landing/m/@rhds/elements/elements/rh-footer/rh-footer-universal-lightdom.css">
+  <link rel="stylesheet" href="/_landing/m/@rhds/elements/elements/rh-footer/rh-footer-lightdom-undefined.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "@rhds/elements/": "/_landing/m/@rhds/elements/elements/",
+      "@rhds/elements/lib/": "/_landing/m/@rhds/elements/lib/",
+      "@rhds/icons": "/_landing/m/@rhds/icons/icons.js",
+      "@rhds/icons/": "/_landing/m/@rhds/icons/",
+      "@rhds/tokens/media.js": "/_landing/m/@rhds/tokens/js/media.js",
+      "@rhds/tokens/": "/_landing/m/@rhds/tokens/",
+      "@patternfly/pfe-core": "/_landing/m/@patternfly/pfe-core/core.js",
+      "@patternfly/pfe-core/": "/_landing/m/@patternfly/pfe-core/",
+      "@lit/context": "/_landing/m/@lit/context/index.js",
+      "@lit/reactive-element": "/_landing/m/@lit/reactive-element/reactive-element.js",
+      "@lit/reactive-element/": "/_landing/m/@lit/reactive-element/",
+      "lit": "/_landing/m/lit/index.js",
+      "lit/": "/_landing/m/lit/",
+      "lit-element/lit-element.js": "/_landing/m/lit-element/lit-element.js",
+      "lit-element/": "/_landing/m/lit-element/",
+      "lit-html": "/_landing/m/lit-html/lit-html.js",
+      "lit-html/": "/_landing/m/lit-html/",
+      "tslib": "/_landing/m/tslib/tslib.es6.mjs",
+      "prism-esm": "/_landing/m/prism-esm/prism.js",
+      "prism-esm/": "/_landing/m/prism-esm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import '@rhds/elements/rh-surface/rh-surface.js';
+    import '@rhds/elements/rh-cta/rh-cta.js';
+    import '@rhds/elements/rh-card/rh-card.js';
+    import '@rhds/elements/rh-table/rh-table.js';
+    import '@rhds/elements/rh-tag/rh-tag.js';
+    import '@rhds/elements/rh-tabs/rh-tabs.js';
+    import '@rhds/elements/rh-code-block/rh-code-block.js';
+    import '@rhds/elements/rh-alert/rh-alert.js';
+    import '@rhds/elements/rh-footer/rh-footer-universal.js';
+    import '@rhds/elements/rh-jump-links/rh-jump-links.js';
+  </script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: var(--rh-font-family-body-text);
+      color: var(--rh-color-text-primary);
+      background: var(--rh-color-surface-lightest);
+    }
+    .container { max-width: 1140px; margin-inline: auto; padding-inline: var(--rh-space-2xl); }
+    h1, h2, h3 { font-family: var(--rh-font-family-heading); font-weight: var(--rh-font-weight-heading-medium); }
+    code { font-family: var(--rh-font-family-code); }
+
+    .masthead { padding-block: var(--rh-space-4xl) var(--rh-space-3xl); border-block-end: var(--rh-border-width-lg) solid var(--rh-color-brand-red); }
+    .masthead .eyebrow { margin: 0; text-transform: uppercase; letter-spacing: .08em; font-size: var(--rh-font-size-body-text-sm); color: var(--rh-color-text-secondary); }
+    .masthead h1 { font-size: var(--rh-font-size-heading-xl); margin-block: var(--rh-space-sm) var(--rh-space-md); }
+    .masthead p.lede { font-size: var(--rh-font-size-body-text-lg); max-width: 60ch; margin-block-end: var(--rh-space-xl); }
+    .ctas { display: flex; gap: var(--rh-space-lg); flex-wrap: wrap; }
+
+    section { padding-block: var(--rh-space-3xl) 0; }
+    section h2 { font-size: var(--rh-font-size-heading-md); margin-block: 0 var(--rh-space-lg); }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--rh-space-xl); }
+    .steps h3 { margin: 0; font-size: var(--rh-font-size-heading-xs); }
+    .muted { color: var(--rh-color-text-secondary); }
+    td.center, th.center { text-align: center; }
+    rh-alert { margin-block-start: var(--rh-space-xl); }
+    rh-footer-universal { margin-block-start: var(--rh-space-4xl); }
+    .nav { display: flex; gap: var(--rh-space-xl); margin-block-end: var(--rh-space-lg); }
+    .nav a { color: var(--rh-color-text-primary); text-decoration: none; } .nav a[aria-current] { border-block-end: 2px solid var(--rh-color-brand-red); }
+    .layout { display: grid; grid-template-columns: 240px 1fr; gap: var(--rh-space-3xl); align-items: start; }
+    .layout aside { position: sticky; top: var(--rh-space-xl); padding-block-start: var(--rh-space-3xl); }
+    .layout aside h2 { font-size: var(--rh-font-size-body-text-md); margin-block: 0 var(--rh-space-md); }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .layout aside { position: static; } }
+    .act { display: grid; gap: var(--rh-space-xl); }
+    .act-head { display: flex; align-items: baseline; gap: var(--rh-space-md); }
+    rh-card h3 { margin: 0; font-size: var(--rh-font-size-heading-xs); }
+    p.meta { margin-block: 0 var(--rh-space-md); display: flex; gap: var(--rh-space-xs); flex-wrap: wrap; }
+    rh-card ol { padding-inline-start: 1.25em; } rh-card li { margin-block-end: var(--rh-space-sm); }
+    rh-code-block { margin-block: var(--rh-space-md); }
+    .expect-label { margin-block: var(--rh-space-md) var(--rh-space-xs); font-size: var(--rh-font-size-body-text-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--rh-color-text-secondary); }
+    pre.expect { margin: 0; padding: var(--rh-space-md) var(--rh-space-lg); background: var(--rh-color-surface-lighter); border-inline-start: var(--rh-border-width-lg) solid var(--rh-color-status-success); border-radius: var(--rh-border-radius-default); font-family: var(--rh-font-family-code); font-size: var(--rh-font-size-code-sm); overflow-x: auto; white-space: pre; }
+  </style>
+</head>
+<body>
+  <rh-surface color-palette="darkest">
+    <header class="masthead">
+      <div class="container">
+        <nav class="nav" aria-label="Site"><a href="/">Overview</a><a href="/labs.html" aria-current="page">Labs</a></nav>
+        <p class="eyebrow">Red Hat OpenShift AI · Senate demo environment</p>
+        <h1>Labs</h1>
+        <p class="lede">Step-by-step guide to the demo: what to open, what to run and what you should see. About 42 minutes end to end.</p>
+        <div class="ctas">
+          <rh-cta variant="primary"><a href="https://rh-ai.apps.aromerot.redhat-openshift.com" target="_blank" rel="noopener">Open the OpenShift AI dashboard</a></rh-cta>
+          <rh-cta><a href="https://console-openshift-console.apps.aromerot.redhat-openshift.com" target="_blank" rel="noopener">Open the OpenShift console</a></rh-cta>
+        </div>
+      </div>
+    </header>
+  </rh-surface>
+  <div class="container layout">
+    <aside><h2 id="jl">On this page</h2><rh-jump-links aria-labelledby="jl"><rh-jump-link href="#tabs">Browser tabs</rh-jump-link><rh-jump-link href="#prep">Before the audience arrives</rh-jump-link><rh-jump-link href="#act0">Act 0 · Framing</rh-jump-link><rh-jump-link href="#act1">Act 1 · Models-as-a-Service</rh-jump-link><rh-jump-link href="#act2">Act 2 · Token management</rh-jump-link><rh-jump-link href="#act3">Act 3 · Agentic AI for developers</rh-jump-link><rh-jump-link href="#close">Close</rh-jump-link></rh-jump-links></aside>
+    <main><section aria-labelledby="tabs"><h2 id="tabs">Browser tabs</h2>
+      <rh-table><table><thead><tr><th scope="col">Tab</th><th scope="col">Open</th><th scope="col">Logged in as</th></tr></thead><tbody><tr><td><rh-tag compact color="blue">A</rh-tag></td><td><a href="https://maas.apps.aromerot.redhat-openshift.com/" target="_blank" rel="noopener">MaaS landing page</a></td><td>nobody (public)</td></tr><tr><td><rh-tag compact color="blue">B</rh-tag></td><td><a href="https://console-openshift-console.apps.aromerot.redhat-openshift.com" target="_blank" rel="noopener">OpenShift console</a></td><td>you (admin)</td></tr><tr><td><rh-tag compact color="blue">C</rh-tag></td><td><a href="https://rh-ai.apps.aromerot.redhat-openshift.com" target="_blank" rel="noopener">OpenShift AI dashboard</a></td><td>you (admin)</td></tr><tr><td><rh-tag compact color="blue">D</rh-tag></td><td><a href="https://rh-ai.apps.aromerot.redhat-openshift.com" target="_blank" rel="noopener">OpenShift AI dashboard</a></td><td>senate-staffer (login provider senate-demo)</td></tr><tr><td><rh-tag compact color="blue">E</rh-tag></td><td><a href="https://rh-ai.apps.aromerot.redhat-openshift.com/notebook/senate-demo-dev/senate-agent-lab/lab/tree/senate-agent-lab.ipynb" target="_blank" rel="noopener">Senate Agent Lab workbench</a></td><td>senate-developer</td></tr></tbody></table></rh-table>
+    </section><section aria-labelledby="prep"><div class="act-head"><h2 id="prep">Before the audience arrives</h2><rh-tag compact>T-60</rh-tag></div><div class="act"><rh-card><h3 slot="header" id="reset">Reset and health check</h3>
+<p class="meta"><rh-tag compact color="purple">Terminal</rh-tag></p>
+<ol><li>Log in as admin, reset the environment to a never-used state, and wait for <code>READY FOR DEMO</code>.</li></ol>
+<rh-code-block highlighting="client" language="bash" actions="copy"><span slot="action-label-copy">Copy</span><span slot="action-label-copy" hidden data-code-block-state="active">Copied!</span><script type="text/plain">oc login --web https://api.aromerot.redhat-openshift.com:6443
+./demo.sh reset      # ~70 s, ends with preflight
+./demo.sh matrix     # optional: the access table from Act 2</script></rh-code-block></rh-card>
+<rh-card><h3 slot="header" id="warm">Warm the models</h3>
+<p class="meta"><rh-tag compact color="purple">Terminal</rh-tag></p>
+<rh-code-block highlighting="client" language="bash" actions="copy"><span slot="action-label-copy">Copy</span><span slot="action-label-copy" hidden data-code-block-state="active">Copied!</span><script type="text/plain">./demo.sh ask senate-aicoe gpt-oss-20b "Reply OK"
+./demo.sh ask senate-aicoe granite-3-3-8b-instruct "Reply OK"</script></rh-code-block></rh-card>
+<rh-card><h3 slot="header" id="tabs">Open the browser tabs</h3>
+<p class="meta"><rh-tag compact color="blue">Browser</rh-tag></p>
+<ol><li>Use three browser profiles (or one normal and two private windows) so the three logins don't collide. The tab table is at the top of this page.</li><li>In tab E open <a href="https://rh-ai.apps.aromerot.redhat-openshift.com/notebook/senate-demo-dev/senate-agent-lab/lab/tree/senate-agent-lab.ipynb" target="_blank" rel="noopener"><code>senate-agent-lab.ipynb</code></a>. After reset it has no outputs and a fresh kernel.</li></ol>
+<rh-code-block highlighting="client" language="bash" actions="copy"><span slot="action-label-copy">Copy</span><span slot="action-label-copy" hidden data-code-block-state="active">Copied!</span><script type="text/plain">./demo.sh key senate-developer   # optional: a developer key ready for the notebook prompt</script></rh-code-block></rh-card></div></section><section aria-labelledby="act0"><div class="act-head"><h2 id="act0">Act 0 · Framing</h2><rh-tag compact>3 min</rh-tag></div><div class="act"><rh-card><h3 slot="header" id="frame">Why this matters</h3>
+<p class="meta"><rh-tag compact color="blue">Tab A</rh-tag> <rh-tag compact>3 min</rh-tag></p>
+<ol><li>Show the <a href="https://maas.apps.aromerot.redhat-openshift.com/" target="_blank" rel="noopener">MaaS landing page</a>.</li></ol></rh-card></div></section><section aria-labelledby="act1"><div class="act-head"><h2 id="act1">Act 1 · Models-as-a-Service</h2><rh-tag compact>10 min</rh-tag></div><div class="act"><rh-card><h3 slot="header" id="1a">1a · The platform view</h3>
+<p class="meta"><rh-tag compact color="blue">Tab B + C</rh-tag> <rh-tag compact>3 min</rh-tag></p>
+<ol><li>Open <a href="https://console-openshift-console.apps.aromerot.redhat-openshift.com/k8s/cluster/core~v1~Node?label=nvidia.com%2Fgpu.present%3Dtrue" target="_blank" rel="noopener">Compute → Nodes, filtered to GPU nodes</a>. If the filter isn't applied, switch the filter from <b>Name</b> to <b>Label</b> and enter <code>nvidia.com/gpu.present=true</code>.</li><li>Click into a node: labels <code>nvidia.com/gpu.product</code>, <code>nvidia.com/gpu.count</code> and capacity <code>nvidia.com/gpu</code>.</li><li>Open <a href="https://rh-ai.apps.aromerot.redhat-openshift.com/ai-hub/models/deployments/senate-demo-models" target="_blank" rel="noopener">AI hub → Deployments → senate-demo-models</a> (tab C).</li></ol>
+<rh-code-block highlighting="client" language="bash" actions="copy"><span slot="action-label-copy">Copy</span><span slot="action-label-copy" hidden data-code-block-state="active">Copied!</span><script type="text/plain">oc get nodes -l nvidia.com/gpu.present=true -L nvidia.com/gpu.product,nvidia.com/gpu.count,node.kubernetes.io/instance-type
+oc get llminferenceservice -A</script></rh-code-block></rh-card>
+<rh-card><h3 slot="header" id="1b">1b · The consumer view</h3>
+<p class="meta"><rh-tag compact color="blue">Tab D</rh-tag> <rh-tag compact>4 min</rh-tag></p>
+<ol><li>As <b>senate-staffer</b>, open <a href="https://rh-ai.apps.aromerot.redhat-openshift.com/gen-ai-studio/assets" target="_blank" rel="noopener">Gen AI studio → AI asset endpoints</a>.</li><li>Open <a href="https://rh-ai.apps.aromerot.redhat-openshift.com/maas/tokens" target="_blank" rel="noopener">Gen AI studio → API keys</a> → <b>Create</b>. Name it <code>demo</code> and copy it.</li></ol>
+<rh-code-block highlighting="client" language="bash" actions="copy"><span slot="action-label-copy">Copy</span><span slot="action-label-copy" hidden data-code-block-state="active">Copied!</span><script type="text/plain">./demo.sh key senate-staffer      # fallback</script></rh-code-block></rh-card>
+<rh-card><h3 slot="header" id="1c">1c · It's just an OpenAI-compatible API</h3>
+<p class="meta"><rh-tag compact color="purple">Terminal</rh-tag> <rh-tag compact>3 min</rh-tag></p>
+<ol><li>Optional: the <a href="https://rh-ai.apps.aromerot.redhat-openshift.com/gen-ai-studio/playground" target="_blank" rel="noopener">Playground</a> in Gen AI studio (tab D).</li></ol>
+<rh-code-block highlighting="client" language="bash" actions="copy"><span slot="action-label-copy">Copy</span><span slot="action-label-copy" hidden data-code-block-state="active">Copied!</span><script type="text/plain">./demo.sh ask senate-staffer granite-3-3-8b-instruct "In two sentences, what is a Senate cloture vote?"</script></rh-code-block>
+<p class="expect-label">Expected</p><pre class="expect">HTTP 200 and a two-sentence answer.</pre></rh-card></div></section><section aria-labelledby="act2"><div class="act-head"><h2 id="act2">Act 2 · Token management</h2><rh-tag compact>12 min</rh-tag></div><div class="act"><rh-card><h3 slot="header" id="2a">2a · Tiers</h3>
+<p class="meta"><rh-tag compact color="blue">Tab A</rh-tag> <rh-tag compact>2 min</rh-tag></p>
+<ol><li>Scroll the <a href="https://maas.apps.aromerot.redhat-openshift.com/#tiers" target="_blank" rel="noopener">landing page</a> to <b>Subscription tiers</b>.</li><li>Optional (tab C): <a href="https://rh-ai.apps.aromerot.redhat-openshift.com/maas/subscriptions/view/senate-demo-staff" target="_blank" rel="noopener">Settings → Subscriptions → senate-demo-staff</a>, or the <a href="https://console-openshift-console.apps.aromerot.redhat-openshift.com/k8s/ns/models-as-a-service/maas.opendatahub.io~v1alpha1~MaaSSubscription/senate-demo-staff/yaml" target="_blank" rel="noopener">YAML in the console</a>: <code>tokenRateLimits: limit: 5000, window: 1m</code> and <code>tokenMetadata.costCenter</code>.</li></ol></rh-card>
+<rh-card><h3 slot="header" id="2b">2b · Access control</h3>
+<p class="meta"><rh-tag compact color="purple">Terminal</rh-tag> <rh-tag compact>3 min</rh-tag></p>
+<rh-code-block highlighting="client" language="bash" actions="copy"><span slot="action-label-copy">Copy</span><span slot="action-label-copy" hidden data-code-block-state="active">Copied!</span><script type="text/plain">./demo.sh matrix</script></rh-code-block>
+<p class="expect-label">Expected</p><pre class="expect">persona          granite-3-3-  granite-4-0-  gpt-oss-20b   qwen3-coder-  granite-guar
+senate-staffer   ✔ 200         ✘ 403         ✘ 403         ✘ 403         ✘ 403
+senate-developer ✔ 200         ✔ 200         ✔ 200         ✔ 200         ✘ 403
+senate-aicoe     ✔ 200         ✔ 200         ✔ 200         ✔ 200         ✔ 200</pre></rh-card>
+<rh-card><h3 slot="header" id="2c">2c · Budgets enforced live</h3>
+<p class="meta"><rh-tag compact color="purple">Terminal</rh-tag> <rh-tag compact>4 min</rh-tag></p>
+<rh-code-block highlighting="client" language="bash" actions="copy"><span slot="action-label-copy">Copy</span><span slot="action-label-copy" hidden data-code-block-state="active">Copied!</span><script type="text/plain">./demo.sh burst senate-staffer</script></rh-code-block>
+<p class="expect-label">Expected</p><pre class="expect">wave 1  t= 13s  6×200   (2250 tokens served so far)
+wave 2  t= 25s  6×200   (4500 tokens served so far)
+wave 3  t= 37s  6×200   (6750 tokens served so far)
+wave 4  t= 38s  0×200  6×429 Too Many Requests</pre></rh-card>
+<rh-card><h3 slot="header" id="2d">2d · Showback: who used what</h3>
+<p class="meta"><rh-tag compact color="blue">Tab C</rh-tag> <rh-tag compact>2 min</rh-tag></p>
+<ol><li>Open <a href="https://rh-ai.apps.aromerot.redhat-openshift.com/observe-and-monitor/dashboard?dashboard=dashboard-3-maas-usage-admin" target="_blank" rel="noopener">Observe &amp; monitor → Dashboard → Usage</a> and set <b>Time period</b> to <i>Last 1 hour</i> (or <i>Last 5 minutes</i>).</li><li>Point at <b>Total rate limited</b>: the staffer's burst.</li></ol></rh-card>
+<rh-card><h3 slot="header" id="2e">2e · Change a tier live</h3>
+<p class="meta"><rh-tag compact color="blue">Tab C</rh-tag> <rh-tag compact>1 min</rh-tag> <rh-tag compact color="orange">optional</rh-tag></p>
+<ol><li><a href="https://rh-ai.apps.aromerot.redhat-openshift.com/maas/subscriptions/edit/senate-demo-staff" target="_blank" rel="noopener">Edit senate-demo-staff</a> (or the <a href="https://console-openshift-console.apps.aromerot.redhat-openshift.com/k8s/ns/models-as-a-service/maas.opendatahub.io~v1alpha1~MaaSSubscription/senate-demo-staff/yaml" target="_blank" rel="noopener">console YAML</a>) and set <code>limit: 20000</code>. Wait 60 s and re-run the burst.</li><li><b>Set it back to 5000 afterwards</b> (<code>./demo.sh reset</code> also restores it).</li></ol>
+<rh-code-block highlighting="client" language="bash" actions="copy"><span slot="action-label-copy">Copy</span><span slot="action-label-copy" hidden data-code-block-state="active">Copied!</span><script type="text/plain">./demo.sh burst senate-staffer</script></rh-code-block></rh-card></div></section><section aria-labelledby="act3"><div class="act-head"><h2 id="act3">Act 3 · Agentic AI for developers</h2><rh-tag compact>15 min</rh-tag></div><div class="act"><rh-card><h3 slot="header" id="3a">3a · Connect to Models-as-a-Service</h3>
+<p class="meta"><rh-tag compact color="blue">Tab E</rh-tag> <rh-tag compact>3 min</rh-tag></p>
+<ol><li>Switch to tab E: <a href="https://rh-ai.apps.aromerot.redhat-openshift.com/notebook/senate-demo-dev/senate-agent-lab/lab/tree/senate-agent-lab.ipynb" target="_blank" rel="noopener">Senate Agent Lab notebook</a> (<a href="https://rh-ai.apps.aromerot.redhat-openshift.com/projects/senate-demo-dev?section=workbenches" target="_blank" rel="noopener">workbench in project senate-demo-dev</a>).</li><li>Run the pip cell (packages are preinstalled, ~2 s), paste the developer key at the prompt, then run the first chat cell.</li></ol>
+<p class="expect-label">Expected</p><pre class="expect">A catalog of 4 models with ready=True; Granite answers the cloture question with a usage line.</pre></rh-card>
+<rh-card><h3 slot="header" id="3b">3b · Token management in action</h3>
+<p class="meta"><rh-tag compact color="blue">Tab E</rh-tag> <rh-tag compact>1 min</rh-tag></p>
+<ol><li>Run section 2.</li></ol>
+<p class="expect-label">Expected</p><pre class="expect">8× 200 OK.</pre></rh-card>
+<rh-card><h3 slot="header" id="3c">3c · Build an agent (Llama Stack + MCP)</h3>
+<p class="meta"><rh-tag compact color="blue">Tab E</rh-tag> <rh-tag compact>7 min</rh-tag></p>
+<ol><li>Run section 3: the <code>agent_client</code> cell, then <code>r1</code>, <code>r2</code>, <code>r3</code>.</li></ol>
+<p class="expect-label">Expected</p><pre class="expect">r1  🔧 list_committee_hearings(...) → this week&#x27;s hearings, citing senate.gov
+r2  🔧 get_committee → find_senator_committees → Grassley (Chair), Durbin (Ranking) + Durbin&#x27;s committees
+r3  🔧 get_bill → S. 5 Laken Riley Act, Sen. Britt, Public Law 119-1</pre></rh-card>
+<rh-card><h3 slot="header" id="3d">3d · RAG over bill text</h3>
+<p class="meta"><rh-tag compact color="blue">Tab E</rh-tag> <rh-tag compact>3 min</rh-tag></p>
+<ol><li>Run section 4: the vector-store cell (enrolled text of S. 5 from GovInfo), then <code>r4</code>.</li></ol>
+<p class="expect-label">Expected</p><pre class="expect">📄 file_search over the bill + 🔧 get_bill + 🔧 list_senators → quotes the bill, names Sen. Britt and her office phone, with citations.</pre></rh-card>
+<rh-card><h3 slot="header" id="3e">3e · Sandboxed agent: enforceable boundaries</h3>
+<p class="meta"><rh-tag compact color="purple">Terminal</rh-tag> <rh-tag compact>4 min</rh-tag> <rh-tag compact color="orange">optional</rh-tag></p>
+<rh-code-block highlighting="client" language="bash" actions="copy"><span slot="action-label-copy">Copy</span><span slot="action-label-copy" hidden data-code-block-state="active">Copied!</span><script type="text/plain">./demo.sh sandbox          # agent asked to read senate.gov AND google.com</script></rh-code-block>
+<rh-code-block highlighting="client" language="bash" actions="copy"><span slot="action-label-copy">Copy</span><span slot="action-label-copy" hidden data-code-block-state="active">Copied!</span><script type="text/plain">./demo.sh sandbox-logs     # the OCSF audit trail</script></rh-code-block>
+<p class="expect-label">Expected</p><pre class="expect">🔧 fetch_url(https://www.senate.gov) → HTTP 200
+🔧 fetch_url(https://www.google.com) → BLOCKED/FAILED: … Permission denied
+ALLOWED … python3.12 -&gt; www.senate.gov:443        [policy: senate_public_sources]
+ALLOWED POST …/gpt-oss-20b/v1/chat/completions    [policy: _provider_senate_maas]
+DENIED  … python3.12 -&gt; www.google.com:443</pre>
+<p>Optional live change (policies hot-reload):</p>
+<rh-code-block highlighting="client" language="bash" actions="copy"><span slot="action-label-copy">Copy</span><span slot="action-label-copy" hidden data-code-block-state="active">Copied!</span><script type="text/plain">openshell policy update senate-agent --add-endpoint www.congress.gov:443:read-only:rest:enforce --binary /usr/bin/python3.12 --wait
+./demo.sh sandbox "Fetch https://www.congress.gov and summarize it in one sentence."
+openshell policy update senate-agent --remove-endpoint www.congress.gov:443 --wait
+openshell policy list senate-agent</script></rh-code-block>
+<p>Hands-on version: <a href="https://rh-ai.apps.aromerot.redhat-openshift.com/notebook/senate-demo-dev/senate-agent-lab/lab/tree/openshell-sandbox-lab.ipynb" target="_blank" rel="noopener">OpenShell Sandbox Lab notebook</a> (tab E): the agent tries the Google Search API, is refused, then you open and close it with a policy change.</p></rh-card></div></section><section aria-labelledby="close"><div class="act-head"><h2 id="close">Close</h2><rh-tag compact>2 min</rh-tag></div><div class="act"><rh-card><h3 slot="header" id="takeaways">Four takeaways</h3>
+<p class="meta"><rh-tag compact color="blue">Tab A</rh-tag> <rh-tag compact>2 min</rh-tag></p>
+<ol><li>Back to the <a href="https://maas.apps.aromerot.redhat-openshift.com/" target="_blank" rel="noopener">landing page</a>.</li></ol></rh-card></div></section></main>
+  </div>
+  <rh-footer-universal>
+    <h3 slot="links-primary" hidden>Red Hat legal and privacy links</h3>
+    <ul slot="links-primary">
+      <li><a href="https://www.redhat.com/en/technologies/cloud-computing/openshift/openshift-ai">Red Hat OpenShift AI</a></li>
+      <li><a href="https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed">Documentation</a></li>
+      <li><a href="https://ux.redhat.com/">Red Hat Design System</a></li>
+    </ul>
+    <rh-footer-copyright slot="links-secondary"></rh-footer-copyright>
+  </rh-footer-universal>
+</body>
+</html>

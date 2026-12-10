@@ -80,6 +80,8 @@
     td.center, th.center { text-align: center; }
     rh-alert { margin-block-start: var(--rh-space-xl); }
     rh-footer-universal { margin-block-start: var(--rh-space-4xl); }
+    .nav { display: flex; gap: var(--rh-space-xl); margin-block-end: var(--rh-space-lg); }
+    .nav a { color: var(--rh-color-text-primary); text-decoration: none; } .nav a[aria-current] { border-block-end: 2px solid var(--rh-color-brand-red); }
   </style>
 </head>
 <body>
@@ -87,11 +89,12 @@
   <rh-surface color-palette="darkest">
     <header class="masthead">
       <div class="container">
+        <nav class="nav" aria-label="Site"><a href="/" aria-current="page">Overview</a><a href="/labs.html">Labs</a></nav>
         <p class="eyebrow">Red Hat OpenShift AI · Senate demo environment</p>
         <h1>Models-as-a-Service</h1>
         <p class="lede">Governed, on-cluster generative AI. Models are served once on shared GPUs; every office gets personal API keys, the right models for its tier, and a fair token budget.</p>
         <div class="ctas">
-          <rh-cta variant="primary"><a href="https://rhods-dashboard-redhat-ods-applications.apps.aromerot.redhat-openshift.com">Open the OpenShift AI dashboard</a></rh-cta>
+          <rh-cta variant="primary"><a href="https://rh-ai.apps.aromerot.redhat-openshift.com">Open the OpenShift AI dashboard</a></rh-cta>
           <rh-cta><a href="#quick-start">Quick start</a></rh-cta>
         </div>
       </div>
@@ -136,8 +139,8 @@
       </rh-table>
     </section>
 
-    <section aria-labelledby="tiers">
-      <h2 id="tiers">Subscription tiers <span class="muted">(tokens per minute)</span></h2>
+    <section aria-labelledby="tiers-h" id="tiers">
+      <h2 id="tiers-h">Subscription tiers <span class="muted">(tokens per minute)</span></h2>
       <rh-table>
         <table>
           <thead>

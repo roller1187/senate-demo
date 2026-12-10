@@ -20,4 +20,5 @@ COPY --from=deps /opt/app-root/src/node_modules/lit-element  /opt/app-root/src/_
 COPY --from=deps /opt/app-root/src/node_modules/tslib        /opt/app-root/src/_landing/m/tslib
 COPY --from=deps /opt/app-root/src/node_modules/prism-esm    /opt/app-root/src/_landing/m/prism-esm
 COPY --from=deps /opt/app-root/src/index.built.html /opt/app-root/src/index.html
+COPY labs.html /opt/app-root/src/labs.html
 CMD ["nginx", "-g", "daemon off;"]

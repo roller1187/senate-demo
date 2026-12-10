@@ -1,6 +1,7 @@
 """Senate research agent for the OpenShell sandbox demo.
 
-Talks to gpt-oss-20b through the MaaS gateway (OpenAI-compatible) and has one tool, fetch_url.
+Talks to gpt-oss-20b through the MaaS gateway (OpenAI-compatible) and has two tools: fetch_url and
+google_search (the Google Custom Search JSON API, which the default policy does not allow).
 The MaaS key it sees is an OpenShell placeholder; the sandbox proxy swaps in the real key only on
 the approved MaaS endpoint. Every other destination is decided by the sandbox policy, not by this code.
 """
@@ -19,7 +20,13 @@ client = OpenAI(base_url=MAAS, api_key=os.environ["MAAS_API_KEY"], http_client=h
 TOOLS = [{"type": "function", "function": {
     "name": "fetch_url",
     "description": "HTTP GET a public web page and return its status and the first 1500 characters of text.",
-    "parameters": {"type": "object", "properties": {"url": {"type": "string"}}, "required": ["url"]}}}]
+    "parameters": {"type": "object", "properties": {"url": {"type": "string"}}, "required": ["url"]}}},
+  {"type": "function", "function": {
+    "name": "google_search",
+    "description": "Search the web with the Google Custom Search JSON API and return the top results.",
+    "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}}]
+
+GOOGLE_SEARCH = "https://www.googleapis.com/customsearch/v1"
 
 def fetch_url(url: str) -> str:
     try:
@@ -28,8 +35,20 @@ def fetch_url(url: str) -> str:
     except Exception as e:  # the sandbox proxy refuses disallowed destinations
         return json.dumps({"url": url, "error": f"{type(e).__name__}: {e}"})
 
+def google_search(query: str) -> str:
+    # No Google key is configured, and none is needed to make the point: the sandbox proxy decides
+    # whether this request may leave at all, before Google ever sees it.
+    params = {"q": query, "key": os.environ.get("GOOGLE_API_KEY", "not-configured"), "cx": os.environ.get("GOOGLE_CSE_ID", "not-configured")}
+    try:
+        r = httpx.get(GOOGLE_SEARCH, params=params, verify=TLS, timeout=20)
+        return json.dumps({"api": GOOGLE_SEARCH, "status": r.status_code, "text": r.text[:800]})
+    except Exception as e:
+        return json.dumps({"api": GOOGLE_SEARCH, "error": f"{type(e).__name__}: {e}"})
+
+TOOL_FNS = {"fetch_url": ("url", fetch_url), "google_search": ("query", google_search)}
+
 def run(question: str) -> None:
-    msgs = [{"role": "system", "content": "You are a Senate research assistant. Use fetch_url to read sources. "
+    msgs = [{"role": "system", "content": "You are a Senate research assistant. Use google_search to find sources and fetch_url to read them. "
              "If a fetch fails, say plainly that the site was blocked or unreachable; never invent content."},
             {"role": "user", "content": question}]
     for _ in range(6):
@@ -40,10 +59,11 @@ def run(question: str) -> None:
             return
         msgs.append(m.model_dump(exclude_none=True))
         for tc in m.tool_calls:
-            url = json.loads(tc.function.arguments).get("url", "")
-            out = fetch_url(url)
+            arg_name, fn = TOOL_FNS.get(tc.function.name, ("url", fetch_url))
+            arg = json.loads(tc.function.arguments or "{}").get(arg_name, "")
+            out = fn(arg)
             res = json.loads(out)
-            print(f"🔧 fetch_url({url}) → " + (f"HTTP {res['status']}" if "status" in res else f"BLOCKED/FAILED: {res['error'][:120]}"))
+            print(f"🔧 {tc.function.name}({arg}) → " + (f"HTTP {res['status']}" if "status" in res else f"BLOCKED/FAILED: {res['error'][:120]}"))
             msgs.append({"role": "tool", "tool_call_id": tc.id, "content": out})
     print("(stopped after 6 steps)")
 

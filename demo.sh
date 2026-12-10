@@ -155,14 +155,19 @@ for kind in ("vector_stores", "files"):
     lls_uid=$(oc get "$lls" -n senate-demo-agents -o jsonpath='{.metadata.uid}')
     oc delete "$lls" -n senate-demo-agents --wait=false | sed 's/^/  restarting /'
 
-    step "Workbench (fresh notebook, no checkpoints, kernels or saved layout)"
+    step "Workbench (fresh notebooks, no checkpoints, kernels or saved layout)"
     if [ "$(oc get notebook senate-agent-lab -n senate-demo-dev -o jsonpath='{.metadata.annotations.kubeflow-resource-stopped}')" != "" ]; then
       oc annotate notebook senate-agent-lab -n senate-demo-dev kubeflow-resource-stopped- >/dev/null; echo "  was stopped; starting"
       oc wait --for=condition=Ready pod/senate-agent-lab-0 -n senate-demo-dev --timeout=300s >/dev/null 2>&1
     fi
-    oc exec -n senate-demo-dev senate-agent-lab-0 -c senate-agent-lab -- bash -c 'cd /opt/app-root/src && rm -rf .ipynb_checkpoints .virtual_documents .jupyter/lab/workspaces .local/share/jupyter/runtime/* .ipython/profile_default/history.sqlite .local/share/Trash *.html *.txt 2>/dev/null; true'
-    oc cp "$DIR/04-dev/senate-agent-lab.ipynb" senate-demo-dev/senate-agent-lab-0:/opt/app-root/src/senate-agent-lab.ipynb -c senate-agent-lab \
-      && echo "  notebook replaced with the clean copy from git"
+    oc exec -n senate-demo-dev senate-agent-lab-0 -c senate-agent-lab -- bash -c 'cd /opt/app-root/src && rm -rf .ipynb_checkpoints .virtual_documents .jupyter/lab/workspaces .local/share/jupyter/runtime/* .ipython/profile_default/history.sqlite .local/share/Trash *.html *.txt openshell-lab 2>/dev/null; true'
+    for nb in senate-agent-lab openshell-sandbox-lab; do
+      oc cp "$DIR/04-dev/$nb.ipynb" senate-demo-dev/senate-agent-lab-0:/opt/app-root/src/$nb.ipynb -c senate-agent-lab \
+        && echo "  $nb.ipynb replaced with the clean copy from git"
+    done
+    if command -v openshell >/dev/null && openshell sandbox list 2>/dev/null | awk '$1=="senate-lab"{f=1} END{exit !f}'; then
+      openshell sandbox delete senate-lab >/dev/null && echo "  deleted the OpenShell lab sandbox senate-lab"
+    fi
     wb_uid=$(oc get pod senate-agent-lab-0 -n senate-demo-dev -o jsonpath='{.metadata.uid}')
     oc delete pod senate-agent-lab-0 -n senate-demo-dev --wait=false | sed 's/^/  restarting /'
 
@@ -185,10 +190,9 @@ for kind in ("vector_stores", "files"):
     echo -e "\nNext: log the browser tabs in again (pre-demo checklist in DEMO-SCRIPT.md)."
     ;;
   sandbox)
-    export PATH="$HOME/bin:$PATH"; q=${2:-"Fetch https://www.senate.gov and https://www.google.com and tell me in two sentences what you could read from each."}
+    q=${2:-"Fetch https://www.senate.gov and https://www.google.com and tell me in two sentences what you could read from each."}
     openshell sandbox exec senate-agent -- sh -c "cd /opt/app-root/src && python3 agent.py \"\$1\"" sh "$q" ;;
   sandbox-logs)
-    export PATH="$HOME/bin:$PATH"
     openshell logs senate-agent --source sandbox -n "${2:-400}" | grep -E 'OCSF' | grep -E 'ALLOWED|DENIED' | grep -vE 'openshell|svc.cluster' | tail -"${3:-12}" ;;
   *) sed -n '2,19p' "$0" ;;
 esac

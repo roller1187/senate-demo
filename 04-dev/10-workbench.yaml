@@ -47,6 +47,9 @@ spec:
         - {name: MAAS_URL, value: "https://maas.apps.aromerot.redhat-openshift.com"}
         - {name: LLAMA_STACK_URL, value: "http://senate-llama-stack-service.senate-demo-agents.svc.cluster.local:8321"}
         - {name: SENATE_MCP_URL, value: "http://mcp-senate-data.senate-demo-agents.svc.cluster.local:8000/mcp"}
+        # OpenShell sandbox lab (openshell-sandbox-lab.ipynb); secret created by 06-sandbox/20-workbench-access.sh
+        - {name: OPENSHELL_ENDPOINT, value: "https://openshell.openshell.svc:8080"}
+        - {name: OPENSHELL_AGENT_IMAGE, value: "image-registry.openshift-image-registry.svc:5000/openshell/senate-sandbox-agent:latest"}
         resources:
           requests: {cpu: "1", memory: 4Gi}
           limits: {cpu: "2", memory: 8Gi}
@@ -63,8 +66,11 @@ spec:
         volumeMounts:
         - {name: senate-agent-lab-storage, mountPath: /opt/app-root/src/}
         - {name: shm, mountPath: /dev/shm}
+        - {name: openshell-mtls, mountPath: /opt/app-root/openshell-mtls, readOnly: true}
       volumes:
       - name: senate-agent-lab-storage
         persistentVolumeClaim: {claimName: senate-agent-lab-storage}
       - name: shm
         emptyDir: {medium: Memory}
+      - name: openshell-mtls
+        secret: {secretName: senate-demo-openshell-client, defaultMode: 0440}
