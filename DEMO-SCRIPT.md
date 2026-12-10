@@ -231,6 +231,39 @@ Edit `senate-demo-staff` in the console and set `limit: 20000`. Wait 60 s, re-ru
   **Expected:** `📄 file_search` calls over the bill text **plus** `🔧 get_bill` and `🔧 list_senators`, then an answer that quotes the bill, names Sen. Britt and gives her office phone, with citations.
   **Say:** "Document knowledge *and* live systems in one answer. Swap the bill for your office's policy manuals, CRS reports or constituent-case data, and the documents never leave this cluster."
 
+### 3e. (Optional) Sandboxed agent: enforceable boundaries — 4 min
+**Say:** "Agents act on their own, so 'the prompt says don't' isn't a control. OpenShell, the open-source agent sandbox from NVIDIA with Red Hat as a founding contributor, enforces it from *outside* the agent."
+
+**Show:** Terminal.
+```bash
+./demo.sh sandbox          # agent asked to read senate.gov AND google.com
+```
+**Expected:** `🔧 fetch_url(https://www.senate.gov) → HTTP 200`, `🔧 fetch_url(https://www.google.com) → BLOCKED/FAILED: … Permission denied`, then an honest answer that Google was unreachable, with `tokens: … metered by MaaS`.
+
+```bash
+./demo.sh sandbox-logs     # the audit trail (OCSF events)
+```
+Point at the three kinds of decision:
+- `ALLOWED … python3.12 -> www.senate.gov:443 [policy: senate_public_sources]`: an allow-listed source.
+- `ALLOWED POST …/gpt-oss-20b/v1/chat/completions [policy: _provider_senate_maas]`: the model call through MaaS.
+- `DENIED … python3.12 -> www.google.com:443`: everything else is denied by default. Nobody had to write a "block Google" rule.
+
+**Say:**
+- "The policy is **default-deny**. This agent may read senate.gov and GovInfo and call one model endpoint, and nothing else. It isn't trusting the agent to behave."
+- "The agent never holds the real API key. It sees a placeholder, and the sandbox proxy injects the key only on the approved MaaS endpoint, so a compromised agent can't exfiltrate it."
+- "Rules are per **binary**: even `curl` inside the same sandbox is denied senate.gov, because only the agent's Python is allowed."
+- "And it's still governed: the agent's tokens are metered against the developer tier in MaaS, and show up in the Usage dashboard."
+
+**Optional live change** (policies hot-reload, no restart):
+```bash
+export PATH=$HOME/bin:$PATH
+openshell policy update senate-agent --add-endpoint www.congress.gov:443:read-only:rest:enforce --binary /usr/bin/python3.12 --wait
+./demo.sh sandbox "Fetch https://www.congress.gov and summarize it in one sentence."
+```
+Then remove it again: re-apply the base with `openshell policy set senate-agent --policy 06-sandbox/senate-agent-policy.yaml --wait`. **[verify in dry run]**
+
+> **Presenter notes:** OpenShell is a Developer Preview in OpenShift AI 3.5. This cluster runs the midstream build (gateway `0.1.7-rhaiv.0`) on OpenShift AI 3.4, so present it as "what's coming", not a supported feature. Setup: `06-sandbox/README.md`.
+
 **Wrap Act 3:** "About 20 lines of standard OpenAI-style code. No AI platform team ticket was needed. The developer got a key, a workbench and an agent API, and governance came along automatically."
 
 ---

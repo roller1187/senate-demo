@@ -1,0 +1,12 @@
+# Workload image for the sandbox (built in-cluster from 06-sandbox/agent).
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata: {name: senate-sandbox-agent, namespace: openshell, labels: {app.kubernetes.io/part-of: senate-demo}}
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata: {name: senate-sandbox-agent, namespace: openshell, labels: {app.kubernetes.io/part-of: senate-demo}}
+spec:
+  source: {type: Binary}
+  strategy: {type: Docker, dockerStrategy: {dockerfilePath: Containerfile}}
+  output: {to: {kind: ImageStreamTag, name: "senate-sandbox-agent:latest"}}

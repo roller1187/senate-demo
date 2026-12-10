@@ -1,0 +1,7 @@
+FROM registry.access.redhat.com/ubi9/python-312:latest
+USER 0
+RUN pip install --no-cache-dir "openai>=1.40,<2" "httpx>=0.27" && dnf -y install curl-minimal 2>/dev/null || true
+COPY agent.py /opt/app-root/src/agent.py
+USER 1001
+WORKDIR /opt/app-root/src
+CMD ["sleep", "infinity"]

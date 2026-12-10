@@ -9,6 +9,8 @@
 #   ./demo.sh ask <persona> <model> "q"  one chat completion through MaaS
 #   ./demo.sh gpu-down | gpu-up          scale the senate-demo GPU MachineSets to 0 / 1
 #   ./demo.sh reset [-y]                 wipe every trace of earlier runs, then run preflight (see below)
+#   ./demo.sh sandbox ["question"]       run the senate agent inside the OpenShell sandbox (google.com is blocked)
+#   ./demo.sh sandbox-logs               the sandbox's OCSF audit events (ALLOWED / DENIED decisions)
 #
 # Helper commands (preflight/ask/burst/matrix) clean up after themselves: their throwaway API keys and
 # persona logins are deleted on exit. Only `key` leaves a key behind, because you asked for one.
@@ -128,8 +130,8 @@ case "${1:-}" in
     if oc diff -f "$DIR/02-maas/50-maas-tiers.yaml" >/dev/null 2>&1; then echo "  unchanged"
     else oc apply -f "$DIR/02-maas/50-maas-tiers.yaml" | sed 's/^/  /'; fi
 
-    step "API keys (everything except the Llama Stack service key)"
-    echo "DELETE FROM api_keys WHERE username IN ('senate-staffer','senate-developer','senate-aicoe') AND name <> 'senate-demo-llama-stack' RETURNING username;" \
+    step "API keys (everything except the Llama Stack and sandbox-agent service keys)"
+    echo "DELETE FROM api_keys WHERE username IN ('senate-staffer','senate-developer','senate-aicoe') AND name NOT IN ('senate-demo-llama-stack','senate-demo-sandbox-agent') RETURNING username;" \
       | psql_maas | sort | uniq -c | awk '{printf "  deleted %d key(s) of %s\n", $1, $2} END {if (!NR) print "  none"}'
     other=$(echo "SELECT count(*) FROM api_keys WHERE username NOT IN ('senate-staffer','senate-developer','senate-aicoe');" | psql_maas)
     [ "${other:-0}" -gt 0 ] && echo "  note: $other key(s) belong to non-persona users and were left alone"
@@ -182,5 +184,11 @@ for kind in ("vector_stores", "files"):
     "$0" preflight
     echo -e "\nNext: log the browser tabs in again (pre-demo checklist in DEMO-SCRIPT.md)."
     ;;
-  *) sed -n '2,17p' "$0" ;;
+  sandbox)
+    export PATH="$HOME/bin:$PATH"; q=${2:-"Fetch https://www.senate.gov and https://www.google.com and tell me in two sentences what you could read from each."}
+    openshell sandbox exec senate-agent -- sh -c "cd /opt/app-root/src && python3 agent.py \"\$1\"" sh "$q" ;;
+  sandbox-logs)
+    export PATH="$HOME/bin:$PATH"
+    openshell logs senate-agent --source sandbox -n "${2:-400}" | grep -E 'OCSF' | grep -E 'ALLOWED|DENIED' | grep -vE 'openshell|svc.cluster' | tail -"${3:-12}" ;;
+  *) sed -n '2,19p' "$0" ;;
 esac

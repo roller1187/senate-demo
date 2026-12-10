@@ -1,0 +1,22 @@
+# OpenShell provider profile: the sandbox may call ONLY the gpt-oss-20b chat endpoint on the MaaS gateway,
+# ONLY from python. The workload sees a placeholder; the proxy injects the real MaaS key on this endpoint.
+id: senate-maas
+display_name: Senate MaaS (gpt-oss-20b)
+description: OpenShift AI Models-as-a-Service gateway, gpt-oss-20b chat completions
+category: inference
+inference_capable: true
+credentials:
+  - name: maas_api_key
+    description: MaaS API key (sk-oai-...) bound to a persona's subscription tier
+    env_vars: [MAAS_API_KEY]
+    required: true
+    auth_style: bearer
+    header_name: authorization
+endpoints:
+  - host: maas.apps.aromerot.redhat-openshift.com
+    port: 443
+    protocol: rest
+    rules:
+      - allow: {method: POST, path: "/senate-demo-models/gpt-oss-20b/v1/chat/completions"}
+    enforcement: enforce
+binaries: [/usr/bin/python3.12]
