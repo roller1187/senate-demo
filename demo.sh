@@ -167,6 +167,8 @@ for kind in ("vector_stores", "files"):
         && echo "  $nb.ipynb replaced with the clean copy from git"
     done
     rm -f /tmp/senate-chargeback.csv
+    n=$(oc delete llamastackdistribution --all -n senate-demo-staff 2>/dev/null | grep -c deleted)
+    [ "${n:-0}" -gt 0 ] && echo "  deleted the staffer's playground"
     if command -v openshell >/dev/null && openshell sandbox list 2>/dev/null | awk '$1=="senate-lab"{f=1} END{exit !f}'; then
       openshell sandbox delete senate-lab >/dev/null && echo "  deleted the OpenShell lab sandbox senate-lab"
     fi

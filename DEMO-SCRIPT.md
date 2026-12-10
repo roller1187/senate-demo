@@ -124,9 +124,11 @@ oc get llminferenceservice -n senate-demo-models; oc get llminferenceservice qwe
 ### 1b. The consumer view (staffer) — 4 min
 > 🔑 **SWITCH →** **Tab D** · **senate-staffer** (login provider *senate-demo*). Fallback in the terminal: your admin `oc` login; `demo.sh` signs in as the persona for you.
 
-**Show:** Tab D (logged in as `senate-staffer`) → **Gen AI studio** → model catalog / **AI asset endpoints** **[verify in dry run]**.
+**Show:** Tab D (logged in as `senate-staffer`) → **Gen AI studio → AI asset endpoints**, project **Senate Demo - Staff Workspace** (`senate-demo-staff`). **Expected:** one model, `granite-3-3-8b-instruct`, Ready.
 
-**Say:** "A staffer signs in with their normal identity. They see a catalog, not infrastructure. No GPUs, no YAML."
+**Say:** "A staffer signs in with their normal identity. They see a catalog, not infrastructure. No GPUs, no YAML. And they only see what their tier allows: **one** model. The developer sees four here; the AI Center of Excellence sees all five. Same page, filtered by subscription."
+
+> AI asset endpoints and Playground are project-scoped. Without a project the staffer gets "You must create a project to begin"; their project comes from `05-identity/20-staff-project.yaml`.
 
 **Show:** **Gen AI studio → API keys → Create** **[verify in dry run]**. Name it `demo`, and copy it.
 
@@ -145,7 +147,7 @@ Fallback (terminal): `./demo.sh key senate-staffer`
 
 **Say:** "Standard OpenAI API. Anything that speaks OpenAI (Python SDKs, LangChain, VS Code assistants, commercial tools) points at this URL and works. No code changes, no vendor lock-in."
 
-Optional: show the **Playground** in Gen AI studio with the staffer's model **[verify in dry run]**.
+Optional: show the **Playground** in Gen AI studio (Tab D, Staff Workspace) with Granite 8B. The first visit offers **Create playground**, which deploys a small Llama Stack in the staffer's project (~1–2 min), so create it during prep, after `./demo.sh reset`, if you plan to show it. Reset removes it.
 
 ---
 

@@ -1,0 +1,23 @@
+# Project for the senate-staffer persona. Gen AI studio pages (AI asset endpoints, Playground) are
+# project-scoped: without a project the staffer sees "You must create a project to begin".
+# With it, AI asset endpoints lists only the MaaS models in the staffer's tier (Granite 8B).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: senate-demo-staff
+  labels:
+    app.kubernetes.io/part-of: senate-demo
+    opendatahub.io/dashboard: "true"
+  annotations:
+    openshift.io/display-name: "Senate Demo - Staff Workspace"
+    openshift.io/description: "Senate staffers: Gen AI studio (AI asset endpoints, Playground)"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: senate-demo-staff-edit
+  namespace: senate-demo-staff
+  labels: {app.kubernetes.io/part-of: senate-demo}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: edit}
+subjects:
+- {apiGroup: rbac.authorization.k8s.io, kind: Group, name: senate-demo-staff}
