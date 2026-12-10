@@ -11,6 +11,7 @@
 #   ./demo.sh reset [-y]                 wipe every trace of earlier runs, then run preflight (see below)
 #   ./demo.sh sandbox ["question"]       run the senate agent inside the OpenShell sandbox (google.com is blocked)
 #   ./demo.sh sandbox-logs               the sandbox's OCSF audit events (ALLOWED / DENIED decisions)
+#   ./demo.sh chargeback [window]        bill per cost center / user / model from the gateway's token counters (default 1h)
 #
 # Helper commands (preflight/ask/burst/matrix) clean up after themselves: their throwaway API keys and
 # persona logins are deleted on exit. Only `key` leaves a key behind, because you asked for one.
@@ -165,6 +166,7 @@ for kind in ("vector_stores", "files"):
       oc cp "$DIR/04-dev/$nb.ipynb" senate-demo-dev/senate-agent-lab-0:/opt/app-root/src/$nb.ipynb -c senate-agent-lab \
         && echo "  $nb.ipynb replaced with the clean copy from git"
     done
+    rm -f /tmp/senate-chargeback.csv
     if command -v openshell >/dev/null && openshell sandbox list 2>/dev/null | awk '$1=="senate-lab"{f=1} END{exit !f}'; then
       openshell sandbox delete senate-lab >/dev/null && echo "  deleted the OpenShell lab sandbox senate-lab"
     fi
@@ -194,5 +196,8 @@ for kind in ("vector_stores", "files"):
     openshell sandbox exec senate-agent -- sh -c "cd /opt/app-root/src && python3 agent.py \"\$1\"" sh "$q" ;;
   sandbox-logs)
     openshell logs senate-agent --source sandbox -n "${2:-400}" | grep -E 'OCSF' | grep -E 'ALLOWED|DENIED' | grep -vE 'openshell|svc.cluster' | tail -"${3:-12}" ;;
-  *) sed -n '2,19p' "$0" ;;
+  chargeback)
+    THANOS=$(oc get route thanos-querier -n openshift-monitoring -o jsonpath='{.spec.host}') TOKEN=$(oc whoami -t) \
+      RATES="$DIR/02-maas/rate-card.tsv" CSV=/tmp/senate-chargeback.csv python3 "$DIR/02-maas/chargeback.py" "${2:-1h}" ;;
+  *) sed -n '2,20p' "$0" ;;
 esac

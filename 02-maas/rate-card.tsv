@@ -1,0 +1,8 @@
+# Illustrative internal rate card for the chargeback lab (USD per 1M tokens).
+# Edit to match the customer's own GPU cost-recovery numbers. Lines starting with # are ignored.
+# model	usd_per_1m_tokens
+granite-3-3-8b-instruct	0.60
+granite-4-0-h-tiny	0.30
+gpt-oss-20b	1.20
+qwen3-coder-next-nvfp4	4.00
+granite-guardian-3-2-5b	0.40

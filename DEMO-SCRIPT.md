@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Duration | ~42 min (+ Q&A) |
+| Duration | ~42 min (+ optional 4-min chargeback lab, + Q&A) |
 | Audience | Senate IT leadership, platform/security teams, application developers |
 | Cluster | `aromerot.redhat-openshift.com` (OpenShift 4.22, OpenShift AI 3.4) |
 | Helper | `./demo.sh` (run from the repo root; uses your `oc` login for admin views, throwaway logins for personas) |
@@ -21,10 +21,11 @@
 3. [Act 1: Models-as-a-Service (10 min)](#act-1-models-as-a-service-10-min)
 4. [Act 2: Token management (12 min)](#act-2-token-management-12-min)
 5. [Act 3: Agentic AI for developers (15 min)](#act-3-agentic-ai-for-developers-15-min)
-6. [Close (2 min)](#close-2-min)
-7. [If something breaks](#if-something-breaks)
-8. [Likely questions](#likely-questions)
-9. [After the demo: cost & teardown](#after-the-demo-cost--teardown)
+6. [Act 4 (optional): Chargeback, the bill (4 min)](#act-4-optional-chargeback-the-bill-4-min)
+7. [Close (2 min)](#close-2-min)
+8. [If something breaks](#if-something-breaks)
+9. [Likely questions](#likely-questions)
+10. [After the demo: cost & teardown](#after-the-demo-cost--teardown)
 
 ---
 
@@ -66,7 +67,9 @@ Use **three separate browser profiles or windows** (or one normal and two privat
 Persona passwords: `05-identity/.credentials` (local only, never committed).
 
 ### Terminal
-Large font, dark theme, `cd` to the repo root. Pre-type nothing secret on screen.
+Large font, dark theme, `cd` to the repo root. Pre-type nothing secret on screen. Your `oc` login expires about daily, so run `oc login --web …` the morning of the demo, or every `demo.sh` command fails with *Unauthorized*. `demo.sh` never needs a persona login from you: it signs in as personas with throwaway sessions.
+
+**Login cues:** every step below starts with a 🔑 line. **SWITCH →** means change tab or login before you start that step; *Stay* means keep the current one. The lab guide shows the same as a yellow *Switch to…* box, and the speaker notes as a black SWITCH bar.
 
 ### Notebook prep
 In tab E, open `senate-agent-lab.ipynb`. After `reset` it has no outputs and a fresh kernel. Create a fresh developer key now (`./demo.sh key senate-developer`) and keep it in your clipboard manager, ready for the notebook's key prompt. (Or create it live in Act 1 as the developer, which is the better story.)
@@ -74,6 +77,8 @@ In tab E, open `senate-agent-lab.ipynb`. After `reset` it has no outputs and a f
 ---
 
 ## Act 0: Framing (3 min)
+
+> 🔑 **SWITCH →** **Tab A** · no login (public page)
 
 **Show:** Tab A (landing page).
 
@@ -87,6 +92,8 @@ In tab E, open `senate-agent-lab.ipynb`. After `reset` it has no outputs and a f
 ## Act 1: Models-as-a-Service (10 min)
 
 ### 1a. The platform view (admin) — 3 min
+> 🔑 **SWITCH →** **Tab B** · you (admin), then **Tab C** · you (admin)
+
 **Show:** Tab B (OpenShift console) → *Compute → Nodes*. Switch the filter dropdown from **Name** to **Label** and enter `nvidia.com/gpu.present=true`.
 
 > **About this label:** Node Feature Discovery (NFD) scans each node's PCI devices and labels nodes that have an NVIDIA card (`feature.node.kubernetes.io/pci-10de.present=true`; 10de is NVIDIA's PCI vendor ID). The NVIDIA GPU Operator keys off that label: it installs the driver, container toolkit and device plugin only on those nodes and sets `nvidia.com/gpu.present=true`. It's the reliable GPU filter because node names (`ip-10-0-…`) don't say anything about hardware.
@@ -105,6 +112,8 @@ oc get llminferenceservice -A
 **Say:** "Five models: IBM Granite for everyday staff work, OpenAI's open-weight gpt-oss for agents, a Qwen coding model, and Granite Guardian for guardrails. All are served with vLLM on OpenShift AI, from Red Hat's validated model images."
 
 ### 1b. The consumer view (staffer) — 4 min
+> 🔑 **SWITCH →** **Tab D** · **senate-staffer** (login provider *senate-demo*). Fallback in the terminal: your admin `oc` login; `demo.sh` signs in as the persona for you.
+
 **Show:** Tab D (logged in as `senate-staffer`) → **Gen AI studio** → model catalog / **AI asset endpoints** **[verify in dry run]**.
 
 **Say:** "A staffer signs in with their normal identity. They see a catalog, not infrastructure. No GPUs, no YAML."
@@ -116,6 +125,8 @@ oc get llminferenceservice -A
 Fallback (terminal): `./demo.sh key senate-staffer`
 
 ### 1c. It's just an OpenAI-compatible API — 3 min
+> 🔑 **SWITCH →** **Terminal** · your admin `oc` login; `demo.sh` signs in as senate-staffer for you (no browser change). Optional Playground: Tab D.
+
 **Show:** Terminal.
 ```bash
 ./demo.sh ask senate-staffer granite-3-3-8b-instruct "In two sentences, what is a Senate cloture vote?"
@@ -131,6 +142,8 @@ Optional: show the **Playground** in Gen AI studio with the staffer's model **[v
 ## Act 2: Token management (12 min)
 
 ### 2a. Tiers — 2 min
+> 🔑 **SWITCH →** **Tab A** · no login. Optional subscription YAML: Tab C or B · you (admin).
+
 **Show:** Tab A (landing page), scroll to the **Subscription tiers** table.
 
 | Tier (group) | Granite 8B | Granite 4 Tiny | gpt-oss 20B | Qwen3 Coder | Guardian |
@@ -144,6 +157,8 @@ Optional: show the **Playground** in Gen AI studio with the staffer's model **[v
 **Show (admin, optional):** Tab B → *Home → Search* → `MaaSSubscription` in `models-as-a-service` → `senate-demo-staff` → YAML. Point at `tokenRateLimits: limit: 5000, window: 1m` and `tokenMetadata.costCenter`.
 
 ### 2b. Access control — 3 min
+> 🔑 **SWITCH →** **Terminal** · your admin `oc` login; `demo.sh` signs in as each persona for you.
+
 **Show:** Terminal.
 ```bash
 ./demo.sh matrix
@@ -158,6 +173,8 @@ senate-aicoe     ✔ 200         ✔ 200         ✔ 200         ✔ 200        
 **Say:** "Same endpoints, three identities, three different answers. A 403 means *not in your subscription*. It's decided at the gateway, before a request ever reaches a GPU."
 
 ### 2c. Budgets enforced live — 4 min
+> 🔑 Stay: Terminal
+
 **Show:** Terminal.
 ```bash
 ./demo.sh burst senate-staffer
@@ -181,6 +198,8 @@ wave 4  t= 38s  0×200  6×429 Too Many Requests
 > - Changes to tiers take **up to ~60 s** to apply (authorization cache).
 
 ### 2d. Showback: who used what — 2 min
+> 🔑 **SWITCH →** **Tab C** · **you (admin)**. Not Tab D: the Usage dashboard is admin-only.
+
 **Show:** Tab C (OpenShift AI dashboard, **admin**) → **Observe & monitor → Dashboard → Usage**. Set **Time period** to *Last 1 hour* (or *Last 5 minutes*) so only today's demo traffic shows.
 
 **Say:** "Every token from the last few minutes, attributed: the staffer we just throttled, the developer, by subscription and model. Filter by user or tier, and export to CSV for showback to finance."
@@ -193,13 +212,15 @@ Point at **Total rate limited**: that's the staffer's burst from 2c.
 > - `./demo.sh reset` can't erase metrics history, which is why you narrow the time period.
 
 ### 2e. (Optional) Change a tier live — 1 min
+> 🔑 Stay: Tab C · you (admin), then the terminal for the burst
+
 Edit `senate-demo-staff` in the console and set `limit: 20000`. Wait 60 s, re-run the burst, and it now goes further. **Set it back to 5000 afterwards.**
 
 ---
 
 ## Act 3: Agentic AI for developers (15 min)
 
-**Switch to Tab E** (`senate-developer`, Senate Agent Lab notebook).
+> 🔑 **SWITCH →** **Tab E** · **senate-developer** (Senate Agent Lab notebook). Stay here through 3d.
 
 **Say:** "Now the developer's day. They've got a workbench in their project, which is a governed Jupyter environment on the same cluster. They're going to build an agent that answers real questions about the Senate using **live** data."
 
@@ -234,6 +255,8 @@ Edit `senate-demo-staff` in the console and set `limit: 20000`. Wait 60 s, re-ru
   **Say:** "Document knowledge *and* live systems in one answer. Swap the bill for your office's policy manuals, CRS reports or constituent-case data, and the documents never leave this cluster."
 
 ### 3e. (Optional) Sandboxed agent: enforceable boundaries — 4 min
+> 🔑 **SWITCH →** **Terminal** · your admin `oc` login (the `openshell` CLI uses its own client certificate). Hands-on notebook: Tab E · senate-developer.
+
 **Say:** "Agents act on their own, so 'the prompt says don't' isn't a control. OpenShell, the open-source agent sandbox from NVIDIA with Red Hat as a founding contributor, enforces it from *outside* the agent."
 
 **Show:** Terminal.
@@ -271,7 +294,50 @@ Then remove it again: `openshell policy update senate-agent --remove-endpoint ww
 
 ---
 
+## Act 4 (optional): Chargeback, the bill (4 min)
+
+### 4a. From showback to a bill — 2 min
+> 🔑 **SWITCH →** **Terminal** · your admin `oc` login
+
+```bash
+./demo.sh chargeback 45m          # pick a window that starts after your reset
+open /tmp/senate-chargeback.csv   # the CSV finance would get (Numbers / Excel)
+```
+**Expected** (amounts depend on the session):
+```
+COST CENTER    SUBSCRIPTION             USER              MODEL                      CALLS  429s    TOKENS       COST
+ai-coe         senate-demo-aicoe        senate-aicoe      granite-3-3-8b-instruct        1              64    $0.0000
+committee-dev  senate-demo-developers   senate-developer  gpt-oss-20b                   60          93,624    $0.1123
+committee-dev  senate-demo-developers   senate-developer  granite-3-3-8b-instruct       19           6,384    $0.0038
+senate-staff   senate-demo-staff        senate-staffer    granite-3-3-8b-instruct       52    12    18,350    $0.0110
+                                                                                     TOTAL   118,422    $0.1272
+```
+**Say:**
+- "Showback told us who used what. Chargeback puts a price on it. Every office's subscription carries its **cost center**, and every token the gateway counts is tagged with it. No spreadsheets, no log scraping."
+- "Here's the bill for this session: the staffer we throttled, with their 429s, and the developer's agent runs, by cost center, person and model."
+- "Look at the biggest line: the **agent**. Agents use many times the tokens of a chat, because every tool step is another model call. That's why per-tier budgets matter before agents go into production."
+- "The rate card is yours: GPU amortization, power, support. Change one file and the bill reprices."
+
+### 4b. It's just metrics, with a cost-center label — 2 min
+> 🔑 **SWITCH →** **Tab B** · you (admin)
+
+**Show:** Tab B → *Observe → Metrics*, run the query below (the lab guide has a link with it filled in), and point at the `cost_center` label. Then the `tokenMetadata.costCenter` field on the `senate-demo-staff` MaaSSubscription.
+```
+sum by (cost_center, user, model) (increase(authorized_hits{user!=""}[1h]))
+```
+**Say:** "Nothing proprietary: Prometheus metrics with the cost center attached at the gateway. Your FinOps tooling can pull it from the API on a schedule. The AI CoE sets the cost center once, on the subscription, and every new user in that group is billed correctly from their first token."
+
+> **Presenter notes**
+> - Rates are illustrative: `02-maas/rate-card.tsv` (USD per 1M tokens). Put the customer's numbers in if you know them.
+> - On-cluster tokens are cheap, so the amounts are small. The point is attribution. "Why so cheap?": owned GPUs, and the rate card is where amortization goes.
+> - The report reads Limitador's counters through Thanos (`02-maas/chargeback.py`): the billing-grade source, not the Tech Preview dashboard. Counters first seen inside the window are counted from zero.
+> - Run it after Act 3, so the developer's agent traffic is on the bill.
+
+---
+
 ## Close (2 min)
+
+> 🔑 **SWITCH →** **Tab A** · no login
 
 **Say:**
 1. **Serve once, share safely.** One GPU pool, a model catalog, personal keys.
@@ -316,7 +382,7 @@ Architecture, if asked:
 
 **Can this run air-gapped or with FIPS?** Yes. OpenShift and OpenShift AI support disconnected installs, models ship as OCI images (mirrorable), and OpenShift runs in FIPS mode. (We've validated FIPS 140-3 on ROSA GovCloud for other workloads.)
 
-**How do budgets map to chargeback?** Each subscription carries `organizationId` and `costCenter`, and every request's tokens are attributed per user, subscription and model. You saw this in the Usage dashboard (2d), with CSV export for showback. For billing-grade chargeback, read the gateway rate-limiter's (Limitador's) counters directly or feed them into your finance tooling. The dashboard is a Technology Preview and positioned for showback.
+**How do budgets map to chargeback?** Each subscription carries `organizationId` and `costCenter`, and every request's tokens are attributed per user, subscription and model. You saw this in the Usage dashboard (2d), with CSV export for showback, and as a priced bill per cost center in Act 4 (`./demo.sh chargeback`), which reads the gateway rate-limiter's (Limitador's) counters directly. The dashboard is a Technology Preview and positioned for showback.
 
 **Can we also offer commercial models (OpenAI, Anthropic, Azure) under the same governance?** Yes. MaaS has an `ExternalModel` resource, so external providers sit behind the same keys, tiers and limits, and the platform holds the provider credentials, not the user.
 

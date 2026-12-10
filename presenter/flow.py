@@ -8,6 +8,7 @@ DEMO-SCRIPT.md stays the long-form reference. Keep both in step when the flow ch
 Text fields are HTML; use the helpers below for links and inline code.
 """
 import html
+import urllib.parse
 import os
 import shutil
 import subprocess
@@ -46,7 +47,8 @@ ACTS = [
         dict(id="reset", title="Reset and health check", tab="Terminal",
              do=["Log in as admin, reset the environment to a never-used state, and wait for " + c("READY FOR DEMO") + "."],
              cmds=["oc login --web https://api.aromerot.redhat-openshift.com:6443\n./demo.sh reset      # ~70 s, ends with preflight\n./demo.sh matrix     # optional: the access table from Act 2"],
-             notes=["Reset re-applies the tiers, deletes persona keys, agent responses, vector stores and files, replaces the notebook with the clean copy, restarts the workbench and Llama Stack, logs the personas out, and waits out the token window.",
+             notes=["Your <code>oc</code> login expires about daily: log in again the morning of the demo, or every <code>demo.sh</code> command fails with Unauthorized.",
+                    "Reset re-applies the tiers, deletes persona keys, agent responses, vector stores and files, replaces the notebook with the clean copy, restarts the workbench and Llama Stack, logs the personas out, and waits out the token window.",
                     "Run it after every dry run and once more before the customer arrives, <b>then</b> log in the browser tabs. Logging in first just gets you logged out.",
                     "GPU nodes are not guaranteed to come back after scale-down: don't scale down the day before."]),
         dict(id="warm", title="Warm the models", tab="Terminal",
@@ -184,6 +186,35 @@ ACTS = [
         dict(id="wrap3", cue="Notebook", title="Wrap Act 3", tab="E",
              say=['"About 20 lines of standard OpenAI-style code. No AI platform team ticket was needed. The developer got a key, a workbench and an agent API, and governance came along automatically."']),
     ]),
+    dict(id="act4", title="Act 4 · Chargeback: the bill", minutes=4, optional=True, steps=[
+        dict(id="4a", cue="Terminal: demo.sh chargeback, then the CSV", title="From showback to a bill", tab="Terminal", minutes=2, optional=True,
+             do=["Print the bill for the demo so far. Pick a window that starts after your reset (reset doesn't erase metrics history).",
+                 "Open the CSV that finance would get (Numbers or Excel opens it)."],
+             cmds=["./demo.sh chargeback 45m", "open /tmp/senate-chargeback.csv"],
+             expect=("COST CENTER    SUBSCRIPTION             USER              MODEL                      CALLS  429s    TOKENS       COST\n"
+                     "ai-coe         senate-demo-aicoe        senate-aicoe      granite-3-3-8b-instruct        1              64    $0.0000\n"
+                     "committee-dev  senate-demo-developers   senate-developer  gpt-oss-20b                   60          93,624    $0.1123\n"
+                     "committee-dev  senate-demo-developers   senate-developer  granite-3-3-8b-instruct       19           6,384    $0.0038\n"
+                     "senate-staff   senate-demo-staff        senate-staffer    granite-3-3-8b-instruct       52    12    18,350    $0.0110\n"
+                     "                                                                                     TOTAL   118,422    $0.1272"),
+             say=['"Showback told us who used what. Chargeback puts a price on it. Every office\'s subscription carries its <b>cost center</b>, and every token the gateway counts is tagged with it. No spreadsheets, no log scraping."',
+                  '"Here\'s the bill for this session: the staffer we throttled, with their 429s, and the developer\'s agent runs, by cost center, person and model."',
+                  '"Look at the biggest line: the <b>agent</b>. Agents use many times the tokens of a chat, because every tool step is another model call. That\'s exactly why per-tier budgets matter before agents go into production."',
+                  '"The rate card is yours: GPU amortization, power, support. Change one file and the bill reprices."'],
+             notes=["Rates are illustrative (<code>02-maas/rate-card.tsv</code>, USD per 1M tokens). If you know the customer's cost-recovery numbers, put them in before the demo.",
+                    "On-cluster tokens are cheap, so the dollar amounts are small. The point is attribution. If asked \"why so cheap?\": owned GPUs, and the rate card is where amortization goes.",
+                    "The report reads the gateway's counters directly (Limitador), the billing-grade source mentioned in Q&amp;A, not the Tech Preview dashboard."],
+             check="Run it once after the warm-up and Act 3: expect ai-coe (warm-up), committee-dev (notebook) and senate-staff (burst) lines."),
+        dict(id="4b", cue="Console → Observe → Metrics: the same query", title="It's just metrics, with a cost-center label", tab="B", minutes=2, optional=True,
+             do=["Open the " + a(f"{CONSOLE}/monitoring/query-browser?query0=" + urllib.parse.quote('sum by (cost_center, user, model) (increase(authorized_hits{user!=\"\"}[1h]))'), "same query in Observe → Metrics") +
+                 " and point at the " + c("cost_center") + " label on every series.",
+                 "Where the label comes from: " + c("tokenMetadata.costCenter") + " on the " +
+                 a(f"{CONSOLE}/k8s/ns/models-as-a-service/maas.opendatahub.io~v1alpha1~MaaSSubscription/senate-demo-staff/yaml", "senate-demo-staff subscription") + "."],
+             cmds=["# the query behind the bill (any Prometheus-compatible FinOps tool can run it)\n" + 'sum by (cost_center, user, model) (increase(authorized_hits{user!=\"\"}[1h]))'],
+             say=['"Nothing proprietary: it\'s Prometheus metrics with the cost center attached at the gateway. Your FinOps or finance tooling can pull it straight from the API, on a schedule."',
+                  '"And the cost center is set once, by the AI CoE, on the subscription. Every new user in that group is billed correctly from their first token."'],
+             check="Console query browser link opens with the query filled in (admin login)."),
+    ]),
     dict(id="close", title="Close", minutes=2, steps=[
         dict(id="takeaways", cue="Landing page", title="Four takeaways", tab="A", minutes=2,
              do=["Back to the " + a(MAAS + "/", "landing page") + "."],
@@ -194,10 +225,48 @@ ACTS = [
     ]),
 ]
 
+LOGINS = {  # key: (where, as whom)
+    "A": ("Tab A", "no login (public page)"),
+    "B": ("Tab B", "you (admin)"),
+    "C": ("Tab C", "you (admin)"),
+    "D": ("Tab D", "senate-staffer"),
+    "E": ("Tab E", "senate-developer"),
+    "T": ("Terminal", "your admin oc login"),
+    "TP": ("Terminal", "your admin oc login; demo.sh signs in as the persona for you, no browser change"),
+}
+STEP_LOGIN = {  # primary first; the rest are optional extras in the same step
+    "reset": ["T"], "warm": ["TP"], "tabs": ["B", "C", "D", "E"],
+    "frame": ["A"], "1a": ["B", "C"], "1b": ["D", "TP"], "1c": ["TP", "D"],
+    "2a": ["A", "C"], "2b": ["TP"], "2c": ["TP"], "2d": ["C"], "2e": ["C", "TP"],
+    "3a": ["E"], "3b": ["E"], "3c": ["E"], "3d": ["E"], "3e": ["T", "E"], "wrap3": ["E"],
+    "4a": ["T"], "4b": ["B"], "takeaways": ["A"],
+}
+
+
+def annotate_logins():
+    """Attach login info to every step and flag where the presenter must switch tab / identity."""
+    prev = None
+    for act in ACTS:
+        for st in act["steps"]:
+            keys = STEP_LOGIN[st["id"]]
+            st["login"] = keys
+            st["prep"] = act["id"] == "prep"
+            st["switch"] = act["id"] != "prep" and keys[0] != prev
+            if act["id"] != "prep":
+                prev = keys[0]
+
+
+def login_text(key):
+    where, who = LOGINS[key]
+    return f"{where} · {who}"
+
+
+annotate_logins()
+
 QA = [
     ("Does any data leave the cluster?", "No model calls leave the cluster. The only outbound calls are the MCP tool fetching <i>public</i> senate.gov / GovInfo pages, a tool choice, not a platform requirement. Internal MCP servers work the same way."),
     ("Air-gapped or FIPS?", "Yes. Disconnected installs are supported, models ship as mirrorable OCI images, and OpenShift runs in FIPS mode (FIPS 140-3 validated on ROSA GovCloud for other workloads)."),
-    ("How do budgets map to chargeback?", "Each subscription carries organizationId and costCenter; tokens are attributed per user, subscription and model (Usage dashboard, CSV export). For billing-grade chargeback, read Limitador's counters or feed them to finance tooling. The dashboard is Tech Preview: showback."),
+    ("How do budgets map to chargeback?", "Each subscription carries organizationId and costCenter; tokens are attributed per user, subscription and model (Usage dashboard, CSV export). Act 4 turns the same gateway counters (Limitador, billing-grade) into a priced bill per cost center with a CSV for finance. The dashboard itself is Tech Preview: showback."),
     ("Commercial models (OpenAI, Anthropic, Azure)?", "Yes: the ExternalModel resource puts external providers behind the same keys, tiers and limits; the platform holds the provider credentials, not the user."),
     ("How are keys managed?", "Self-service in the dashboard, hashed at rest, max 90-day expiry (configurable), revocable. Identity from your IdP (Entra ID, Okta, Keycloak, LDAP)."),
     ("Guardrails?", "Granite Guardian is deployed for harm/risk detection; TrustyAI guardrails and Llama Stack shields put it in front of agents."),
@@ -230,9 +299,21 @@ def expect_block(text):
 
 
 def lab_step(st):
-    tag = f'<rh-tag compact color="{"purple" if st["tab"] in ("Terminal",) else "blue"}">{"Tab " if len(st["tab"]) <= 5 and st["tab"][0] in "ABCDE" else ""}{st["tab"]}</rh-tag>'
-    meta = tag + (f' <rh-tag compact>{st["minutes"]} min</rh-tag>' if st.get("minutes") else "") + (' <rh-tag compact color="orange">optional</rh-tag>' if st.get("optional") else "")
+    keys = st["login"]
+    meta = " ".join(dict.fromkeys(f'<rh-tag compact color="{"purple" if k.startswith("T") else "blue"}">{LOGINS[k][0]}</rh-tag>' for k in keys))
+    meta += (f' <rh-tag compact>{st["minutes"]} min</rh-tag>' if st.get("minutes") else "") + (' <rh-tag compact color="orange">optional</rh-tag>' if st.get("optional") else "")
     body = [f'<h3 slot="header" id="{st["id"]}">{st["id"] + " · " if st["id"][0].isdigit() else ""}{st["title"]}</h3>', f'<p class="meta">{meta}</p>']
+    where, who = LOGINS[keys[0]]
+    extra = "".join(f"<br><span class=\"also\">Also: {login_text(k)}</span>" for k in keys[1:] if st["id"] != "tabs")
+    if st["id"] == "tabs":
+        pass
+    elif st.get("prep"):
+        body.append(f'<p class="login-same">🔑 <b>{where}</b> · {who}{extra}</p>')
+    elif st.get("switch"):
+        lead = "Uses" if where == "Terminal" else "Signed in as"
+        body.append(f'<rh-alert state="warning" class="login"><h4 slot="header">Switch to {"the " if where == "Terminal" else ""}{where}</h4><p>{lead} <b>{who}</b>{extra}</p></rh-alert>')
+    else:
+        body.append(f'<p class="login-same">🔑 Stay on <b>{where}</b> · {who}{extra}</p>')
     do = st.get("do", [])
     if st["id"] == "3e":  # commands first, then the optional live change
         body += [code_block(x) for x in st.get("cmds", [])]
@@ -268,6 +349,9 @@ def build_labs():
     p.meta { margin-block: 0 var(--rh-space-md); display: flex; gap: var(--rh-space-xs); flex-wrap: wrap; }
     rh-card ol { padding-inline-start: 1.25em; } rh-card li { margin-block-end: var(--rh-space-sm); }
     rh-code-block { margin-block: var(--rh-space-md); }
+    rh-alert.login { margin-block: 0 var(--rh-space-lg); } rh-alert.login h4 { margin: 0; }
+    p.login-same { margin-block: 0 var(--rh-space-md); font-size: var(--rh-font-size-body-text-sm); color: var(--rh-color-text-secondary); }
+    .also { font-size: var(--rh-font-size-body-text-sm); color: var(--rh-color-text-secondary); }
     .expect-label { margin-block: var(--rh-space-md) var(--rh-space-xs); font-size: var(--rh-font-size-body-text-sm); text-transform: uppercase; letter-spacing: .06em; color: var(--rh-color-text-secondary); }
     pre.expect { margin: 0; padding: var(--rh-space-md) var(--rh-space-lg); background: var(--rh-color-surface-lighter); border-inline-start: var(--rh-border-width-lg) solid var(--rh-color-status-success); border-radius: var(--rh-border-radius-default); font-family: var(--rh-font-family-code); font-size: var(--rh-font-size-code-sm); overflow-x: auto; white-space: pre; }
   </style>""")
@@ -290,7 +374,7 @@ def build_labs():
         <nav class="nav" aria-label="Site"><a href="/">Overview</a><a href="/labs.html" aria-current="page">Labs</a></nav>
         <p class="eyebrow">Red Hat OpenShift AI · Senate demo environment</p>
         <h1>Labs</h1>
-        <p class="lede">Step-by-step guide to the demo: what to open, what to run and what you should see. About 42 minutes end to end.</p>
+        <p class="lede">Step-by-step guide to the demo: what to open, what to run and what you should see. About 42 minutes end to end, plus an optional chargeback lab. A yellow <b>Switch to…</b> box means change tab or login before that step.</p>
         <div class="ctas">
           <rh-cta variant="primary"><a href="{RHOAI}" target="_blank" rel="noopener">Open the OpenShift AI dashboard</a></rh-cta>
           <rh-cta><a href="{CONSOLE}" target="_blank" rel="noopener">Open the OpenShift console</a></rh-cta>
@@ -328,12 +412,16 @@ h2 { font-family: "Red Hat Display", sans-serif; font-size: 19pt; margin: 0 0 8p
 h2 .min { font-size: 13pt; color: #6a6e73; font-weight: 400; }
 h3 { font-size: 14.5pt; margin: 14pt 0 3pt; display: flex; justify-content: space-between; break-after: avoid; }
 h3 .meta { font-size: 11pt; font-weight: 400; color: #6a6e73; }
-.act { break-before: page; } .act.first { break-before: auto; }
+.act { break-before: page; }
 .screen { font-size: 11pt; color: #4d4d4d; margin: 0 0 4pt; }
 ul.say { margin: 2pt 0 4pt; padding-left: 16pt; } ul.say li { margin-bottom: 4pt; }
 .notes { font-size: 11pt; background: #f2f2f2; border-left: 3pt solid #8a8d90; padding: 4pt 8pt; margin: 4pt 0; }
 .check { font-size: 11pt; background: #fdf7e7; border-left: 3pt solid #f0ab00; padding: 4pt 8pt; margin: 4pt 0; }
-.step { break-inside: avoid; }
+.step { break-inside: avoid; margin-top: 12pt; }
+.switch { background: #151515; color: #fff; font-size: 12pt; padding: 5pt 9pt; border-left: 6pt solid #ee0000; margin: 0; }
+.same { font-size: 10.5pt; color: #6a6e73; margin: 0; }
+.also { display: block; font-size: 10pt; font-weight: 400; opacity: .8; }
+.logins td:first-child { font-weight: 600; white-space: nowrap; }
 code { font-family: "Red Hat Mono", Menlo, monospace; font-size: 0.9em; }
 a { color: inherit; text-decoration: none; }
 .cover p { margin: 2pt 0; } .story { font-size: 15pt; margin: 14pt 0; padding: 10pt 12pt; border-left: 4pt solid #ee0000; background: #fafafa; }
@@ -352,19 +440,29 @@ def screen_cue(st):
 
 
 def build_notes():
-    run = sum(x["minutes"] for x in ACTS if isinstance(x["minutes"], int))
+    run = sum(x["minutes"] for x in ACTS if isinstance(x["minutes"], int) and not x.get("optional"))
     parts = [f"""<div class="cover"><h1>Senate demo · speaker notes</h1>
 <p>OpenShift AI: Models-as-a-Service, Token Management, and Agentic AI · ~{run} min + Q&amp;A</p>
 <p>Lab guide (second screen): <b>{MAAS}/labs.html</b></p>
-<div class="story"><i>One governed platform where the AI team serves models once, every office gets fair, metered access with their own keys, and developers build tool-using agents on top, all on infrastructure the Senate controls.</i></div></div>"""]
+<div class="story"><i>One governed platform where the AI team serves models once, every office gets fair, metered access with their own keys, and developers build tool-using agents on top, all on infrastructure the Senate controls.</i></div>
+<h3>Who is logged in where</h3><table class="logins">""" + "".join(f"<tr><td>Tab {t}</td><td>{w}</td><td>{who}</td></tr>" for t, w, u, who in TABS) +
+        """<tr><td>Terminal</td><td>repo root</td><td>your admin <code>oc</code> login (re-run <code>oc login --web</code> the morning of: it expires daily). <code>demo.sh</code> signs in as personas itself.</td></tr></table>
+<p style="font-size:11pt">A black <b>SWITCH →</b> bar means change tab or login before that step.</p></div>"""]
     for i, act in enumerate(ACTS):
         if act["id"] == "prep":
             continue
-        mins = f'{act["minutes"]} min'
+        mins = f'{act["minutes"]} min' + (" · optional" if act.get("optional") else "")
         steps = []
         for st in act["steps"]:
-            meta = " · ".join(filter(None, [f'Tab {st["tab"]}' if st["tab"][0] in "ABCDE" else st["tab"], f'{st["minutes"]} min' if st.get("minutes") else "", "optional" if st.get("optional") else ""]))
-            s = [f'<h3><span>{st["id"] + " · " if st["id"][0].isdigit() else ""}{st["title"]}</span><span class="meta">{meta}</span></h3>']
+            meta = " · ".join(filter(None, [f'{st["minutes"]} min' if st.get("minutes") else "", "optional" if st.get("optional") else ""]))
+            s = []
+            where, who = LOGINS[st["login"][0]]
+            also = "".join(f'<span class="also">also {login_text(k)}</span>' for k in st["login"][1:])
+            if st.get("switch"):
+                s.append(f'<div class="switch">SWITCH → <b>{where}</b> · {who}{also}</div>')
+            else:
+                s.append(f'<div class="same">Stay: {where} · {who}{also}</div>')
+            s.append(f'<h3><span>{st["id"] + " · " if st["id"][0].isdigit() else ""}{st["title"]}</span><span class="meta">{meta}</span></h3>')
             cue = st.get("cue") or screen_cue(st)
             if cue:
                 s.append(f'<p class="screen">On screen: {html.escape(cue)}</p>')
