@@ -92,13 +92,13 @@ network_policies:
 code("""
 %%bash
 SANDBOX=senate-lab
-if openshell sandbox list 2>/dev/null | awk -v s=$SANDBOX '$1==s{f=1} END{exit !f}'; then
+if openshell sandbox list --color never 2>/dev/null | awk -v s=$SANDBOX '$1==s{f=1} END{exit !f}'; then
   openshell sandbox delete $SANDBOX >/dev/null && echo "removed your previous $SANDBOX"
 fi
 openshell sandbox create --name $SANDBOX --from "$OPENSHELL_AGENT_IMAGE" --provider senate-maas \\
   --policy openshell-lab/lab-policy.yaml --no-auto-providers --detach </dev/null 2>&1 | tail -1
 for i in $(seq 1 60); do
-  openshell sandbox list 2>/dev/null | awk -v s=$SANDBOX '$1==s && $NF=="Ready"{f=1} END{exit !f}' && break; sleep 5
+  openshell sandbox list --color never 2>/dev/null | awk -v s=$SANDBOX '$1==s && $NF=="Ready"{f=1} END{exit !f}' && break; sleep 5
 done
 openshell sandbox list
 """)
