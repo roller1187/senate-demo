@@ -98,7 +98,17 @@ In tab E, open `senate-agent-lab.ipynb`. After `reset` it has no outputs and a f
 
 > **About this label:** Node Feature Discovery (NFD) scans each node's PCI devices and labels nodes that have an NVIDIA card (`feature.node.kubernetes.io/pci-10de.present=true`; 10de is NVIDIA's PCI vendor ID). The NVIDIA GPU Operator keys off that label: it installs the driver, container toolkit and device plugin only on those nodes and sets `nvidia.com/gpu.present=true`. It's the reliable GPU filter because node names (`ip-10-0-…`) don't say anything about hardware.
 >
-> Click into a node to show the related GPU Operator labels: `nvidia.com/gpu.product` (e.g. `NVIDIA-L40S`, `NVIDIA-A10G`), `nvidia.com/gpu.count`, and the **Capacity** `nvidia.com/gpu` that workloads request. Talking point: "Models ask the scheduler for `nvidia.com/gpu: 1`, and OpenShift places them on a GPU node automatically. No one hand-assigns hardware."
+> Click into a node. Three different things, don't mix them up on screen:
+>
+> | What | Where | Example (A10G node) |
+> |---|---|---|
+> | `nvidia.com/gpu.product`, `nvidia.com/gpu.count` | Node **labels** (Details tab), set by the GPU Operator; they describe the hardware | `NVIDIA-A10G`, `4` |
+> | `nvidia.com/gpu` | Node **Capacity / Allocatable** (further down): the resource the scheduler counts | `4` |
+> | `nvidia.com/gpu: 1` | The **model pod's** `resources.limits`: what each model asks for | `1` |
+>
+> Show the request: `oc get pods -n senate-demo-models -o 'custom-columns=MODEL POD:.metadata.name,GPUS REQUESTED:.spec.containers[*].resources.limits.nvidia\.com/gpu,NODE:.spec.nodeName'`
+>
+> Talking point: "The node advertises its GPUs as a resource, `nvidia.com/gpu`: four on this one. Each model's pod asks for `nvidia.com/gpu: 1`, and the scheduler places it on a node with a free GPU. No one hand-assigns hardware."
 >
 > Terminal fallback: `oc get nodes -l nvidia.com/gpu.present=true -L nvidia.com/gpu.product,nvidia.com/gpu.count,node.kubernetes.io/instance-type`
 
@@ -107,7 +117,7 @@ In tab E, open `senate-agent-lab.ipynb`. After `reset` it has no outputs and a f
 **Show:** Tab C (OpenShift AI dashboard, admin) → Projects → `senate-demo-models` → *Models* **[verify in dry run]**.
 Fallback (terminal):
 ```bash
-oc get llminferenceservice -A
+oc get llminferenceservice -n senate-demo-models; oc get llminferenceservice qwen3-coder-next-nvfp4 -n demo-models
 ```
 **Say:** "Five models: IBM Granite for everyday staff work, OpenAI's open-weight gpt-oss for agents, a Qwen coding model, and Granite Guardian for guardrails. All are served with vLLM on OpenShift AI, from Red Hat's validated model images."
 
