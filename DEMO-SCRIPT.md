@@ -159,6 +159,8 @@ Optional: show the **Playground** in Gen AI studio (Tab D, Staff Workspace) with
 
 **Show:** Tab A (landing page), scroll to the **Subscription tiers** table.
 
+Then click **Access control** (top right of the table): every cell flips from its token budget to what the gateway returns for that persona, ✔ 200 or ✘ 403, the same as `./demo.sh matrix` in 2b. Click **Token budgets** to flip back. Direct link: `https://maas.apps.aromerot.redhat-openshift.com/#access`.
+
 | Tier (group) | Granite 8B | Granite 4 Tiny | gpt-oss 20B | Qwen3 Coder | Guardian |
 |---|---|---|---|---|---|
 | Senate Staff (Basic) | 5K/min | ✘ | ✘ | ✘ | ✘ |

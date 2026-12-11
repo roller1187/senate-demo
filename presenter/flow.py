@@ -105,6 +105,7 @@ ACTS = [
     dict(id="act2", title="Act 2 · Token management", minutes=12, steps=[
         dict(id="2a", cue="Landing page → Subscription tiers", title="Tiers", tab="A", minutes=2,
              do=["Scroll the " + a(MAAS + "/#tiers", "landing page") + " to <b>Subscription tiers</b>.",
+                 "Click <b>Access control</b> (top right of the table): every cell flips from its token budget to what the gateway returns for that persona, ✔ 200 or ✘ 403, the same as " + c("./demo.sh matrix") + ". Click <b>Token budgets</b> to flip back. Direct link: " + a(MAAS + "/#access", "landing page, access view") + ".",
                  "Optional (tab C): " + a(f"{RHOAI}/maas/subscriptions/view/senate-demo-staff", "Settings → Subscriptions → senate-demo-staff") +
                  ", or the " + a(f"{CONSOLE}/k8s/ns/models-as-a-service/maas.opendatahub.io~v1alpha1~MaaSSubscription/senate-demo-staff/yaml", "YAML in the console") +
                  ": " + c("tokenRateLimits: limit: 5000, window: 1m") + " and " + c("tokenMetadata.costCenter") + "."],

@@ -82,6 +82,23 @@
     rh-footer-universal { margin-block-start: var(--rh-space-4xl); }
     .nav { display: flex; gap: var(--rh-space-xl); margin-block-end: var(--rh-space-lg); }
     .nav a { color: var(--rh-color-text-primary); text-decoration: none; } .nav a[aria-current] { border-block-end: 2px solid var(--rh-color-brand-red); }
+    .tiers-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rh-space-lg); flex-wrap: wrap; margin-block-end: var(--rh-space-lg); }
+    .tiers-head h2 { margin: 0; }
+    .seg { display: inline-flex; border: var(--rh-border-width-sm) solid var(--rh-color-border-subtle); border-radius: var(--rh-border-radius-pill, 64px); padding: 3px; background: var(--rh-color-surface-lighter); }
+    .seg button { font: inherit; font-size: var(--rh-font-size-body-text-sm); border: 0; background: none; color: var(--rh-color-text-primary); padding: var(--rh-space-xs) var(--rh-space-lg); border-radius: var(--rh-border-radius-pill, 64px); cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--rh-color-text-primary); color: var(--rh-color-text-primary-on-dark, #fff); }
+    .seg button:focus-visible { outline: 2px solid var(--rh-color-interactive-blue-darker); outline-offset: 2px; }
+    #tiers-table .flip { display: inline-grid; perspective: 600px; }
+    #tiers-table .face { grid-area: 1 / 1; backface-visibility: hidden; transition: transform .45s cubic-bezier(.4,.2,.2,1); transition-delay: calc(var(--i) * 35ms); }
+    #tiers-table .back { transform: rotateX(180deg); }
+    #tiers-table.access .front { transform: rotateX(-180deg); }
+    #tiers-table.access .back { transform: rotateX(0); }
+    td.center .flip { justify-items: center; }
+    .st { display: inline-block; font-family: var(--rh-font-family-code); font-size: var(--rh-font-size-body-text-sm); font-weight: var(--rh-font-weight-body-text-medium); padding: 1px var(--rh-space-sm); border-radius: var(--rh-border-radius-default); white-space: nowrap; }
+    .st.ok { color: var(--rh-color-green-70, #204d00); background: var(--rh-color-green-10, #e9f7df); }
+    .st.no { color: var(--rh-color-red-70, #5f0000); background: var(--rh-color-red-10, #fce3e3); }
+    .tiers-note { margin-block: var(--rh-space-md) 0; font-size: var(--rh-font-size-body-text-sm); }
+    @media (prefers-reduced-motion: reduce) { #tiers-table .face { transition: none; } }
   </style>
 </head>
 <body>
@@ -140,19 +157,26 @@
     </section>
 
     <section aria-labelledby="tiers-h" id="tiers">
-      <h2 id="tiers-h">Subscription tiers <span class="muted">(tokens per minute)</span></h2>
+      <div class="tiers-head">
+        <h2 id="tiers-h">Subscription tiers <span class="muted" id="tiers-unit">(tokens per minute)</span></h2>
+        <div class="seg" role="group" aria-label="Show">
+          <button type="button" aria-pressed="true" data-view="budgets">Token budgets</button>
+          <button type="button" aria-pressed="false" data-view="access">Access control</button>
+        </div>
+      </div>
       <rh-table>
-        <table>
+        <table id="tiers-table">
           <thead>
-            <tr><th scope="col">Tier</th><th scope="col" class="center">Granite 8B</th><th scope="col" class="center">Granite 4 Tiny</th><th scope="col" class="center">gpt-oss 20B</th><th scope="col" class="center">Qwen3 Coder</th><th scope="col" class="center">Guardian</th></tr>
+            <tr><th scope="col"><span id="tiers-col">Tier</span></th><th scope="col" class="center">Granite 8B</th><th scope="col" class="center">Granite 4 Tiny</th><th scope="col" class="center">gpt-oss 20B</th><th scope="col" class="center">Qwen3 Coder</th><th scope="col" class="center">Guardian</th></tr>
           </thead>
           <tbody>
-            <tr><td>Senate Staff <rh-tag compact>Basic</rh-tag></td><td class="center">5K</td><td class="center muted">–</td><td class="center muted">–</td><td class="center muted">–</td><td class="center muted">–</td></tr>
-            <tr><td>Committee Developers <rh-tag compact color="blue">Standard</rh-tag></td><td class="center">50K</td><td class="center">50K</td><td class="center">250K</td><td class="center">20K</td><td class="center muted">–</td></tr>
-            <tr><td>AI Center of Excellence <rh-tag compact color="purple">Premium</rh-tag></td><td class="center">500K</td><td class="center">500K</td><td class="center">500K</td><td class="center">500K</td><td class="center">500K</td></tr>
+            <tr><td><span class="flip" style="--i:0"><span class="face front">Senate Staff <rh-tag compact>Basic</rh-tag></span><span class="face back" aria-hidden="true"><code>senate-staffer</code></span></span></td><td class="center"><span class="flip" style="--i:1"><span class="face front">5K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:2"><span class="face front muted">–</span><span class="face back" aria-hidden="true"><span class="st no">✘ 403</span></span></span></td><td class="center"><span class="flip" style="--i:3"><span class="face front muted">–</span><span class="face back" aria-hidden="true"><span class="st no">✘ 403</span></span></span></td><td class="center"><span class="flip" style="--i:4"><span class="face front muted">–</span><span class="face back" aria-hidden="true"><span class="st no">✘ 403</span></span></span></td><td class="center"><span class="flip" style="--i:5"><span class="face front muted">–</span><span class="face back" aria-hidden="true"><span class="st no">✘ 403</span></span></span></td></tr>
+            <tr><td><span class="flip" style="--i:6"><span class="face front">Committee Developers <rh-tag compact color="blue">Standard</rh-tag></span><span class="face back" aria-hidden="true"><code>senate-developer</code></span></span></td><td class="center"><span class="flip" style="--i:7"><span class="face front">50K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:8"><span class="face front">50K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:9"><span class="face front">250K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:10"><span class="face front">20K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:11"><span class="face front muted">–</span><span class="face back" aria-hidden="true"><span class="st no">✘ 403</span></span></span></td></tr>
+            <tr><td><span class="flip" style="--i:12"><span class="face front">AI Center of Excellence <rh-tag compact color="purple">Premium</rh-tag></span><span class="face back" aria-hidden="true"><code>senate-aicoe</code></span></span></td><td class="center"><span class="flip" style="--i:13"><span class="face front">500K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:14"><span class="face front">500K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:15"><span class="face front">500K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:16"><span class="face front">500K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td><td class="center"><span class="flip" style="--i:17"><span class="face front">500K</span><span class="face back" aria-hidden="true"><span class="st ok">✔ 200</span></span></span></td></tr>
           </tbody>
         </table>
       </rh-table>
+      <p class="muted tiers-note" id="tiers-note" hidden>What the gateway returns when each persona calls each model with their own API key (<code>./demo.sh matrix</code>). A 403 is decided at the gateway: the request never reaches a GPU.</p>
     </section>
 
     <section aria-labelledby="quick-start" id="quick-start">
@@ -228,5 +252,23 @@ print(r.output_text)</script>
     <rh-footer-copyright slot="links-secondary"></rh-footer-copyright>
   </rh-footer-universal>
 
+  <script>
+    // Subscription tiers: flip every cell between token budgets and the access matrix (./demo.sh matrix).
+    document.querySelectorAll('#tiers .seg button').forEach(btn => btn.addEventListener('click', () => {
+      const access = btn.dataset.view === 'access';
+      document.querySelectorAll('#tiers .seg button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      document.getElementById('tiers-table').classList.toggle('access', access);
+      document.querySelectorAll('#tiers-table .front').forEach(e => e.setAttribute('aria-hidden', String(access)));
+      document.querySelectorAll('#tiers-table .back').forEach(e => e.setAttribute('aria-hidden', String(!access)));
+      document.getElementById('tiers-unit').textContent = access ? '(HTTP status per persona)' : '(tokens per minute)';
+      document.getElementById('tiers-col').textContent = access ? 'Persona' : 'Tier';
+      document.getElementById('tiers-note').hidden = !access;
+    }));
+    // Deep link: /#access opens the tiers table already flipped to the access matrix.
+    if (location.hash === '#access') {
+      document.querySelector('#tiers .seg button[data-view="access"]').click();
+      document.getElementById('tiers').scrollIntoView();
+    }
+  </script>
 </body>
 </html>
