@@ -96,7 +96,9 @@ ACTS = [
         dict(id="1c", cue="Terminal: demo.sh ask (Granite, cloture question)", title="It's just an OpenAI-compatible API", tab="Terminal", minutes=3,
              cmds=['./demo.sh ask senate-staffer granite-3-3-8b-instruct "In two sentences, what is a Senate cloture vote?"'],
              expect="HTTP 200 and a two-sentence answer.",
-             do=["Optional: the " + a(f"{RHOAI}/gen-ai-studio/playground/senate-demo-staff", "Playground") + " in Gen AI studio (tab D, Staff Workspace) with Granite 8B."],
+             after=["Optional, same question in the GUI: the " + a(f"{RHOAI}/gen-ai-studio/playground/senate-demo-staff", "Playground") +
+                    " in Gen AI studio (Tab D - OpenShift AI (senate-staffer), Staff Workspace), model <b>granite-3-3-8b-instruct</b>. Paste this prompt:"],
+             prompt="In two sentences, what is a Senate cloture vote?",
              say=['"Standard OpenAI API. Anything that speaks OpenAI (Python SDKs, LangChain, VS Code assistants, commercial tools) points at this URL and works. No code changes, no vendor lock-in."'],
              notes=["The staffer's and developer's playgrounds are pre-created (<code>./demo.sh playgrounds</code>); reset keeps them and restarts them so chat history is cleared. If the page ever shows <b>Create playground</b>, run <code>./demo.sh playgrounds</code> (~30 s).",
                     "The developer's playground lives in <b>Senate Demo - Developer Workspace</b>; in <i>Senate Demo - Agents</i> developers only have view rights."],
@@ -317,8 +319,9 @@ TROUBLE = [
 
 # ---------------------------------------------------------------- lab guide (labs.html)
 
-def code_block(cmd):
-    return ('<rh-code-block highlighting="client" language="bash" actions="copy">'
+def code_block(cmd, lang="bash"):
+    hl = f'highlighting="client" language="{lang}" ' if lang else ""
+    return (f'<rh-code-block {hl}actions="copy">'
             '<span slot="action-label-copy">Copy</span>'
             '<span slot="action-label-copy" hidden data-code-block-state="active">Copied!</span>'
             f'<script type="text/plain">{cmd}</script></rh-code-block>')
@@ -359,6 +362,9 @@ def lab_step(st):
         body += [code_block(x) for x in st.get("cmds", [])]
         if st.get("expect"):
             body.append(expect_block(st["expect"]))
+    body += [f"<p>{x}</p>" for x in st.get("after", [])]
+    if st.get("prompt"):
+        body.append(code_block(html.escape(st["prompt"]), lang=None))
     if not (do or st.get("cmds")):
         return ""
     return "<rh-card>" + "\n".join(body) + "</rh-card>"
