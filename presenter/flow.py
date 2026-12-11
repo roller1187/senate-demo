@@ -35,8 +35,8 @@ TABS = [  # tab, what, url, logged in as
     ("A", "MaaS landing page", MAAS + "/", "nobody (public)"),
     ("B", "OpenShift console", CONSOLE, "you (admin)"),
     ("C", "OpenShift AI dashboard", RHOAI, "you (admin)"),
-    ("D", "OpenShift AI dashboard", RHOAI, "senate-staffer (login provider senate-demo)"),
-    ("E", "Senate Agent Lab workbench", f"{WB}/senate-agent-lab.ipynb", "senate-developer"),
+    ("D", "OpenShift AI dashboard", RHOAI, "senate-staffer (login provider senate-demo); senate-developer only for optional 3f"),
+    ("E", "Jupyter Notebooks (Senate Agent Lab workbench)", f"{WB}/senate-agent-lab.ipynb", "senate-developer"),
 ]
 
 # Each act: id, title, minutes, steps. Each step:
@@ -146,7 +146,7 @@ ACTS = [
     ]),
     dict(id="act3", title="Act 3 · Agentic AI for developers", minutes=15, steps=[
         dict(id="3a", cue="Notebook section 1: key prompt, catalog, first chat", title="Connect to Models-as-a-Service", tab="E", minutes=3,
-             do=["Switch to tab E: " + a(f"{WB}/senate-agent-lab.ipynb", "Senate Agent Lab notebook") + " (" +
+             do=["Switch to Tab E - Jupyter Notebooks: " + a(f"{WB}/senate-agent-lab.ipynb", "Senate Agent Lab notebook") + " (" +
                  a(f"{RHOAI}/projects/senate-demo-dev?section=workbenches", "workbench in project senate-demo-dev") + ").",
                  "Run the pip cell (packages are preinstalled, ~2 s), paste the developer key at the prompt, then run the first chat cell."],
              expect="A catalog of 4 models with ready=True; Granite answers the cloture question with a usage line.",
@@ -249,6 +249,7 @@ LOGINS = {  # key: (where, as whom)
     "C": ("Tab C", "you (admin)"),
     "D": ("Tab D", "senate-staffer"),
     "E": ("Tab E", "senate-developer"),
+    "DD": ("Tab D", "senate-developer: open it in Tab E's browser profile, or sign Tab D out of senate-staffer first"),
     "T": ("Terminal", "your admin oc login"),
     "TP": ("Terminal", "your admin oc login; demo.sh signs in as the persona for you, no browser change"),
 }
@@ -256,7 +257,7 @@ STEP_LOGIN = {  # primary first; the rest are optional extras in the same step
     "reset": ["T"], "warm": ["TP"], "tabs": ["B", "C", "D", "E"],
     "frame": ["A"], "1a": ["B", "C"], "1b": ["D", "TP"], "1c": ["TP", "D"],
     "2a": ["A", "C"], "2b": ["TP"], "2c": ["TP"], "2d": ["C"], "2e": ["C", "TP"],
-    "3a": ["E"], "3b": ["E"], "3c": ["E"], "3d": ["E"], "3e": ["T", "E"], "3f": ["E"], "wrap3": ["E"],
+    "3a": ["E"], "3b": ["E"], "3c": ["E"], "3d": ["E"], "3e": ["T", "E"], "3f": ["DD"], "wrap3": ["E"],
     "4a": ["T"], "4b": ["B"], "takeaways": ["A"],
 }
 
@@ -274,9 +275,19 @@ def annotate_logins():
                 prev = keys[0]
 
 
+TAB_NAMES = {  # short reminder of what each tab is, shown after "Tab X" in every login cue
+    "A": "MaaS Landing Page", "B": "OpenShift Console", "C": "OpenShift AI (admin)",
+    "D": "OpenShift AI (senate-staffer)", "DD": "OpenShift AI (senate-developer)", "E": "Jupyter Notebooks",
+}
+
+
+def tab_name(key):
+    where = LOGINS[key][0]
+    return f"{where} - {TAB_NAMES[key]}" if key in TAB_NAMES else where
+
+
 def login_text(key):
-    where, who = LOGINS[key]
-    return f"{where} · {who}"
+    return f"{tab_name(key)} · {LOGINS[key][1]}"
 
 
 annotate_logins()
@@ -322,16 +333,17 @@ def lab_step(st):
     meta += (f' <rh-tag compact>{st["minutes"]} min</rh-tag>' if st.get("minutes") else "") + (' <rh-tag compact color="orange">optional</rh-tag>' if st.get("optional") else "")
     body = [f'<h3 slot="header" id="{st["id"]}">{st["id"] + " · " if st["id"][0].isdigit() else ""}{st["title"]}</h3>', f'<p class="meta">{meta}</p>']
     where, who = LOGINS[keys[0]]
+    name = tab_name(keys[0])
     extra = "".join(f"<br><span class=\"also\">Also: {login_text(k)}</span>" for k in keys[1:] if st["id"] != "tabs")
     if st["id"] == "tabs":
         pass
     elif st.get("prep"):
-        body.append(f'<p class="login-same">🔑 <b>{where}</b> · {who}{extra}</p>')
+        body.append(f'<p class="login-same">🔑 <b>{name}</b> · {who}{extra}</p>')
     elif st.get("switch"):
         lead = "Uses" if where == "Terminal" else "Signed in as"
-        body.append(f'<rh-alert state="warning" class="login"><h4 slot="header">Switch to {"the " if where == "Terminal" else ""}{where}</h4><p>{lead} <b>{who}</b>{extra}</p></rh-alert>')
+        body.append(f'<rh-alert state="warning" class="login"><h4 slot="header">Switch to {"the " if where == "Terminal" else ""}{name}</h4><p>{lead} <b>{who}</b>{extra}</p></rh-alert>')
     else:
-        body.append(f'<p class="login-same">🔑 Stay on <b>{where}</b> · {who}{extra}</p>')
+        body.append(f'<p class="login-same">🔑 Stay on <b>{name}</b> · {who}{extra}</p>')
     do = st.get("do", [])
     if st["id"] == "3e":  # commands first, then the optional live change
         body += [code_block(x) for x in st.get("cmds", [])]
@@ -474,7 +486,7 @@ def build_notes():
         for st in act["steps"]:
             meta = " · ".join(filter(None, [f'{st["minutes"]} min' if st.get("minutes") else "", "optional" if st.get("optional") else ""]))
             s = []
-            where, who = LOGINS[st["login"][0]]
+            where, who = tab_name(st["login"][0]), LOGINS[st["login"][0]][1]
             also = "".join(f'<span class="also">also {login_text(k)}</span>' for k in st["login"][1:])
             if st.get("switch"):
                 s.append(f'<div class="switch">SWITCH → <b>{where}</b> · {who}{also}</div>')

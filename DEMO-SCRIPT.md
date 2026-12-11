@@ -79,7 +79,7 @@ In tab E, open `senate-agent-lab.ipynb`. After `reset` it has no outputs and a f
 
 ## Act 0: Framing (3 min)
 
-> 🔑 **SWITCH →** **Tab A** · no login (public page)
+> 🔑 **SWITCH →** **Tab A - MaaS Landing Page** · no login (public page)
 
 **Show:** Tab A (landing page).
 
@@ -93,7 +93,7 @@ In tab E, open `senate-agent-lab.ipynb`. After `reset` it has no outputs and a f
 ## Act 1: Models-as-a-Service (10 min)
 
 ### 1a. The platform view (admin) — 3 min
-> 🔑 **SWITCH →** **Tab B** · you (admin), then **Tab C** · you (admin)
+> 🔑 **SWITCH →** **Tab B - OpenShift Console** · you (admin), then **Tab C - OpenShift AI (admin)** · you (admin)
 
 **Show:** Tab B (OpenShift console) → *Compute → Nodes*. Switch the filter dropdown from **Name** to **Label** and enter `nvidia.com/gpu.present=true`.
 
@@ -123,7 +123,7 @@ oc get llminferenceservice -n senate-demo-models; oc get llminferenceservice qwe
 **Say:** "Five models: IBM Granite for everyday staff work, OpenAI's open-weight gpt-oss for agents, a Qwen coding model, and Granite Guardian for guardrails. All are served with vLLM on OpenShift AI, from Red Hat's validated model images."
 
 ### 1b. The consumer view (staffer) — 4 min
-> 🔑 **SWITCH →** **Tab D** · **senate-staffer** (login provider *senate-demo*). Fallback in the terminal: your admin `oc` login; `demo.sh` signs in as the persona for you.
+> 🔑 **SWITCH →** **Tab D - OpenShift AI (senate-staffer)** · **senate-staffer** (login provider *senate-demo*). Fallback in the terminal: your admin `oc` login; `demo.sh` signs in as the persona for you.
 
 **Show:** Tab D (logged in as `senate-staffer`) → **Gen AI studio → AI asset endpoints**, project **Senate Demo - Staff Workspace** (`senate-demo-staff`). **Expected:** one model, `granite-3-3-8b-instruct`, Ready.
 
@@ -138,7 +138,7 @@ oc get llminferenceservice -n senate-demo-models; oc get llminferenceservice qwe
 Fallback (terminal): `./demo.sh key senate-staffer`
 
 ### 1c. It's just an OpenAI-compatible API — 3 min
-> 🔑 **SWITCH →** **Terminal** · your admin `oc` login; `demo.sh` signs in as senate-staffer for you (no browser change). Optional Playground: Tab D.
+> 🔑 **SWITCH →** **Terminal** · your admin `oc` login; `demo.sh` signs in as senate-staffer for you (no browser change). Optional Playground: Tab D - OpenShift AI (senate-staffer).
 
 **Show:** Terminal.
 ```bash
@@ -155,7 +155,7 @@ Optional: show the **Playground** in Gen AI studio (Tab D, Staff Workspace) with
 ## Act 2: Token management (12 min)
 
 ### 2a. Tiers — 2 min
-> 🔑 **SWITCH →** **Tab A** · no login. Optional subscription YAML: Tab C or B · you (admin).
+> 🔑 **SWITCH →** **Tab A - MaaS Landing Page** · no login. Optional subscription YAML: Tab C - OpenShift AI (admin) or Tab B - OpenShift Console · you (admin).
 
 **Show:** Tab A (landing page), scroll to the **Subscription tiers** table.
 
@@ -211,7 +211,7 @@ wave 4  t= 38s  0×200  6×429 Too Many Requests
 > - Changes to tiers take **up to ~60 s** to apply (authorization cache).
 
 ### 2d. Showback: who used what — 2 min
-> 🔑 **SWITCH →** **Tab C** · **you (admin)**. Not Tab D: the Usage dashboard is admin-only.
+> 🔑 **SWITCH →** **Tab C - OpenShift AI (admin)** · **you (admin)**. Not Tab D - OpenShift AI (senate-staffer): the Usage dashboard is admin-only.
 
 **Show:** Tab C (OpenShift AI dashboard, **admin**) → **Observe & monitor → Dashboard → Usage**. Set **Time period** to *Last 1 hour* (or *Last 5 minutes*) so only today's demo traffic shows.
 
@@ -225,7 +225,7 @@ Point at **Total rate limited**: that's the staffer's burst from 2c.
 > - `./demo.sh reset` can't erase metrics history, which is why you narrow the time period.
 
 ### 2e. (Optional) Change a tier live — 1 min
-> 🔑 Stay: Tab C · you (admin), then the terminal for the burst
+> 🔑 Stay: Tab C - OpenShift AI (admin) · you (admin), then the terminal for the burst
 
 Edit `senate-demo-staff` in the console and set `limit: 20000`. Wait 60 s, re-run the burst, and it now goes further. **Set it back to 5000 afterwards.**
 
@@ -233,7 +233,7 @@ Edit `senate-demo-staff` in the console and set `limit: 20000`. Wait 60 s, re-ru
 
 ## Act 3: Agentic AI for developers (15 min)
 
-> 🔑 **SWITCH →** **Tab E** · **senate-developer** (Senate Agent Lab notebook). Stay here through 3d.
+> 🔑 **SWITCH →** **Tab E - Jupyter Notebooks** · **senate-developer** (Senate Agent Lab notebook). Stay here through 3d.
 
 **Say:** "Now the developer's day. They've got a workbench in their project, which is a governed Jupyter environment on the same cluster. They're going to build an agent that answers real questions about the Senate using **live** data."
 
@@ -268,7 +268,7 @@ Edit `senate-demo-staff` in the console and set `limit: 20000`. Wait 60 s, re-ru
   **Say:** "Document knowledge *and* live systems in one answer. Swap the bill for your office's policy manuals, CRS reports or constituent-case data, and the documents never leave this cluster."
 
 ### 3e. (Optional) Sandboxed agent: enforceable boundaries — 4 min
-> 🔑 **SWITCH →** **Terminal** · your admin `oc` login (the `openshell` CLI uses its own client certificate). Hands-on notebook: Tab E · senate-developer.
+> 🔑 **SWITCH →** **Terminal** · your admin `oc` login (the `openshell` CLI uses its own client certificate). Hands-on notebook: Tab E - Jupyter Notebooks · senate-developer.
 
 **Say:** "Agents act on their own, so 'the prompt says don't' isn't a control. OpenShell, the open-source agent sandbox from NVIDIA with Red Hat as a founding contributor, enforces it from *outside* the agent."
 
@@ -304,7 +304,7 @@ Then remove it again: `openshell policy update senate-agent --remove-endpoint ww
 > **Presenter notes:** OpenShell is a Developer Preview in OpenShift AI 3.5. This cluster runs the midstream build (gateway `0.1.7-rhaiv.0`) on OpenShift AI 3.4, so present it as "what's coming", not a supported feature. Setup: `06-sandbox/README.md`.
 
 ### 3f. (Optional) Same agent, no code: Playground + MCP — 3 min
-> 🔑 **SWITCH →** **Tab E** · **senate-developer**: the dashboard in the developer's browser profile, project **Senate Demo - Developer Workspace**
+> 🔑 **SWITCH →** **Tab D - OpenShift AI (senate-developer)** · **senate-developer**: open it in Tab E's browser profile (or sign Tab D out of senate-staffer first), project **Senate Demo - Developer Workspace**
 
 **Show:** **Gen AI studio → AI asset endpoints → MCP servers**: **senate-data** is listed, status healthy. Then **Playground** (same project), pick **gpt-oss-20b**, turn on the **senate-data** MCP server, and ask *"What Senate committee hearings are scheduled for the rest of this week?"*
 
@@ -345,7 +345,7 @@ senate-staff   senate-demo-staff        senate-staffer    granite-3-3-8b-instruc
 - "The rate card is yours: GPU amortization, power, support. Change one file and the bill reprices."
 
 ### 4b. It's just metrics, with a cost-center label — 2 min
-> 🔑 **SWITCH →** **Tab B** · you (admin)
+> 🔑 **SWITCH →** **Tab B - OpenShift Console** · you (admin)
 
 **Show:** Tab B → *Observe → Metrics*, run the query below (the lab guide has a link with it filled in), and point at the `cost_center` label. Then the `tokenMetadata.costCenter` field on the `senate-demo-staff` MaaSSubscription.
 ```
@@ -363,7 +363,7 @@ sum by (cost_center, user, model) (increase(authorized_hits{user!=""}[1h]))
 
 ## Close (2 min)
 
-> 🔑 **SWITCH →** **Tab A** · no login
+> 🔑 **SWITCH →** **Tab A - MaaS Landing Page** · no login
 
 **Say:**
 1. **Serve once, share safely.** One GPU pool, a model catalog, personal keys.
