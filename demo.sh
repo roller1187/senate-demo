@@ -11,6 +11,7 @@
 #   ./demo.sh reset [-y]                 wipe every trace of earlier runs, then run preflight (see below)
 #   ./demo.sh sandbox ["question"]       run the senate agent inside the OpenShell sandbox (google.com is blocked)
 #   ./demo.sh sandbox-logs               the sandbox's OCSF audit events (ALLOWED / DENIED decisions)
+#   ./demo.sh playgrounds                create the Gen AI studio playgrounds for senate-staffer and senate-developer if missing
 #   ./demo.sh chargeback [window]        bill per cost center / user / model from the gateway's token counters (default 1h)
 #
 # Helper commands (preflight/ask/burst/matrix) clean up after themselves: their throwaway API keys and
@@ -79,6 +80,9 @@ case "${1:-}" in
     [ "$(oc get llamastackdistribution senate-llama-stack -n senate-demo-agents -o jsonpath='{.status.phase}')" = Ready ] && ok "Llama Stack" || bad "Llama Stack"
     oc get deploy mcp-senate-data -n senate-demo-agents -o jsonpath='{.status.readyReplicas}' | grep -q 1 && ok "MCP senate-data" || bad "MCP senate-data"
     oc get pod senate-agent-lab-0 -n senate-demo-dev -o jsonpath='{.status.containerStatuses[*].ready}' | grep -qv false && ok "Workbench senate-agent-lab" || bad "Workbench (start it from the dashboard)"
+    for ns in senate-demo-staff senate-demo-dev; do
+      [ "$(oc get llamastackdistribution lsd-genai-playground -n $ns -o jsonpath='{.status.phase}' 2>/dev/null)" = Ready ] && ok "Playground in $ns" || bad "Playground in $ns (./demo.sh playgrounds)"
+    done
     exp=$(oc get secret router-certs -n openshift-ingress -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -enddate | cut -d= -f2); echo "  ℹ wildcard TLS cert expires: $exp"
     echo "Smoke test (developer → gpt-oss-20b):"; k=$(mint_key senate-developer 1); c=$(chat "$k" gpt-oss-20b "Reply with OK" 20)
     [ "$c" = 200 ] && ok "inference 200" || bad "inference $c: $(head -c 200 $LAST)"
@@ -167,8 +171,9 @@ for kind in ("vector_stores", "files"):
         && echo "  $nb.ipynb replaced with the clean copy from git"
     done
     rm -f /tmp/senate-chargeback.csv
-    n=$(oc delete llamastackdistribution --all -n senate-demo-staff 2>/dev/null | grep -c deleted)
-    [ "${n:-0}" -gt 0 ] && echo "  deleted the staffer's playground"
+    for ns in senate-demo-staff senate-demo-dev; do  # playgrounds stay; a restart wipes their chat state (emptyDir)
+      oc delete pod -n $ns -l app.kubernetes.io/instance=lsd-genai-playground --wait=false 2>/dev/null | grep -q deleted && echo "  restarted the playground in $ns (chat history cleared)"
+    done
     if command -v openshell >/dev/null && openshell sandbox list 2>/dev/null | awk '$1=="senate-lab"{f=1} END{exit !f}'; then
       openshell sandbox delete senate-lab >/dev/null && echo "  deleted the OpenShell lab sandbox senate-lab"
     fi
@@ -201,5 +206,21 @@ for kind in ("vector_stores", "files"):
   chargeback)
     THANOS=$(oc get route thanos-querier -n openshift-monitoring -o jsonpath='{.spec.host}') TOKEN=$(oc whoami -t) \
       RATES="$DIR/02-maas/rate-card.tsv" CSV=/tmp/senate-chargeback.csv python3 "$DIR/02-maas/chargeback.py" "${2:-1h}" ;;
-  *) sed -n '2,20p' "$0" ;;
+  playgrounds)
+    # Same call the dashboard's "Create playground" makes, as the persona (MaaS models of their tier only).
+    mkpg() { # persona namespace models...
+      local u=$1 ns=$2; shift 2
+      if [ "$(oc get llamastackdistribution lsd-genai-playground -n "$ns" -o jsonpath='{.status.phase}' 2>/dev/null)" = Ready ]; then
+        echo "  $u: playground in $ns already Ready"; return; fi
+      local t body; t=$(persona_token "$u") || return 1
+      body=$(printf '%s\n' "$@" | jq -R '{model_name: ., model_source_type: "maas", model_type: "llm"}' | jq -sc '{models: ., enable_guardrails: false}')
+      curl -sk -o /dev/null -w "  $u: create playground in $ns -> HTTP %{http_code}\n" -X POST -H "Authorization: Bearer $t" -H 'Content-Type: application/json' \
+        "https://rh-ai.apps.aromerot.redhat-openshift.com/gen-ai/api/v1/lsd/install?namespace=$ns" -d "$body"
+    }
+    mkpg senate-staffer senate-demo-staff granite-3-3-8b-instruct
+    mkpg senate-developer senate-demo-dev gpt-oss-20b granite-3-3-8b-instruct granite-4-0-h-tiny qwen3-coder-next-nvfp4
+    for ns in senate-demo-staff senate-demo-dev; do
+      oc wait llamastackdistribution/lsd-genai-playground -n $ns --for=jsonpath='{.status.phase}'=Ready --timeout=300s >/dev/null && echo "  $ns playground Ready"
+    done ;;
+  *) sed -n '2,21p' "$0" ;;
 esac

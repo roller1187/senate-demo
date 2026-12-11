@@ -98,8 +98,9 @@ ACTS = [
              expect="HTTP 200 and a two-sentence answer.",
              do=["Optional: the " + a(f"{RHOAI}/gen-ai-studio/playground/senate-demo-staff", "Playground") + " in Gen AI studio (tab D, Staff Workspace) with Granite 8B."],
              say=['"Standard OpenAI API. Anything that speaks OpenAI (Python SDKs, LangChain, VS Code assistants, commercial tools) points at this URL and works. No code changes, no vendor lock-in."'],
-             notes=["The first visit offers <b>Create playground</b>, which deploys a small Llama Stack in the staffer's project (~1–2 min). If you plan to show it, create it during prep, after <code>./demo.sh reset</code> (reset removes it)."],
-             check="Create the staffer's playground once and chat with Granite 8B."),
+             notes=["The staffer's and developer's playgrounds are pre-created (<code>./demo.sh playgrounds</code>); reset keeps them and restarts them so chat history is cleared. If the page ever shows <b>Create playground</b>, run <code>./demo.sh playgrounds</code> (~30 s).",
+                    "The developer's playground lives in <b>Senate Demo - Developer Workspace</b>; in <i>Senate Demo - Agents</i> developers only have view rights."],
+             check="Chat with Granite 8B in the staffer's playground."),
     ]),
     dict(id="act2", title="Act 2 · Token management", minutes=12, steps=[
         dict(id="2a", cue="Landing page → Subscription tiers", title="Tiers", tab="A", minutes=2,

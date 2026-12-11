@@ -42,6 +42,7 @@ oc login --web https://api.aromerot.redhat-openshift.com:6443   # your admin log
 - deletes every persona API key; the Llama Stack service key stays
 - deletes agent responses, conversations, vector stores and uploaded files
 - replaces the notebook with the clean copy, with no outputs, checkpoints or saved layout, and restarts the workbench and Llama Stack
+- restarts the staffer's and developer's playgrounds (kept, chat history cleared)
 - logs the personas out everywhere
 - waits out the one-minute token window
 
@@ -147,7 +148,7 @@ Fallback (terminal): `./demo.sh key senate-staffer`
 
 **Say:** "Standard OpenAI API. Anything that speaks OpenAI (Python SDKs, LangChain, VS Code assistants, commercial tools) points at this URL and works. No code changes, no vendor lock-in."
 
-Optional: show the **Playground** in Gen AI studio (Tab D, Staff Workspace) with Granite 8B. The first visit offers **Create playground**, which deploys a small Llama Stack in the staffer's project (~1–2 min), so create it during prep, after `./demo.sh reset`, if you plan to show it. Reset removes it.
+Optional: show the **Playground** in Gen AI studio (Tab D, Staff Workspace) with Granite 8B. The staffer's and developer's playgrounds are pre-created (`./demo.sh playgrounds`). Reset keeps them and restarts them, so chat history is cleared. If the page ever shows **Create playground**, run `./demo.sh playgrounds` (~30 s). The developer's playground is in *Senate Demo - Developer Workspace*, not *Agents*, where developers only have view rights.
 
 ---
 
