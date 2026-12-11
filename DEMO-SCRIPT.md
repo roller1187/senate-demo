@@ -420,6 +420,10 @@ Architecture, if asked:
 
 **Why several models?** Right-sizing: small models for everyday staff work (cheap, fast), larger reasoning models for agents, specialized models for code. The platform lets you route each tier to the right cost/quality point.
 
+**Do we have to train the models on Senate data? How is that data secured?** No training is needed. The models stay general-purpose, and Senate documents are brought in at question time with **RAG**: the agent searches a vector store and answers from those passages, with citations (Act 3, the S. 5 bill text). The vector store, embeddings and models all run on-cluster, inside your security boundary, under your existing access controls (OpenShift RBAC, project isolation, network policies): no prompts or documents go to a third party. Updating knowledge means uploading a new document, not retraining. Fine-tuning (e.g. with InstructLab) is optional, for style or domain vocabulary, and it also runs on-cluster.
+
+**How do I give one user in a tier a temporary increase to their token limit?** Create a temporary `MaaSSubscription` owned by just that user (`spec.owner.users: [jsmith]`) with a higher `priority` than their tier (e.g. 15 above Senate Staff's 10), a bigger `tokenRateLimits`, and optionally its own `costCenter` so the boost shows separately on the bill. Everyone else in the tier is unaffected. The user then **creates a new API key**: a key is bound to the user's highest-priority subscription when it's created, so keys made before the boost stay on the tier budget (tested on this cluster: an old key hit 429 at ~6.7K tokens, a new key ran past 11K). When the period ends, delete the subscription; automation (Ansible, a GitOps PR with an expiry date, or a CronJob) creates and removes it on schedule and leaves an audit trail.
+
 **What does the developer need to install?** Nothing beyond a standard Python SDK. The workbench is provisioned by the platform.
 
 ---
