@@ -190,6 +190,17 @@ ACTS = [
                   '"Rules are per <b>binary</b>: even <code>curl</code> inside the same sandbox is denied senate.gov."',
                   '"Still governed: the agent\'s tokens are metered against the developer tier and show up in the Usage dashboard."'],
              notes=["OpenShell is a Developer Preview in OpenShift AI 3.5. This cluster runs the midstream build (0.1.7) on 3.4: present it as \"what's coming\"."]),
+        dict(id="3f", cue="Playground + senate-data MCP: same agent, no code", title="Same agent, no code: Playground + MCP", tab="E", minutes=3, optional=True,
+             do=["In the developer's browser profile, open " + a(f"{RHOAI}/gen-ai-studio/assets/senate-demo-dev", "AI asset endpoints → MCP servers") +
+                 " (project <b>Senate Demo - Developer Workspace</b>): <b>senate-data</b> is listed, status healthy.",
+                 "Open the " + a(f"{RHOAI}/gen-ai-studio/playground/senate-demo-dev", "Playground") + " (same project), pick <b>gpt-oss-20b</b>, and turn on the <b>senate-data</b> MCP server.",
+                 "Ask: <i>What Senate committee hearings are scheduled for the rest of this week?</i> The tool calls show in the chat."],
+             expect="A tool call to list_committee_hearings, then this week's hearings with senate.gov sources (same as r1 in the notebook).",
+             say=['"Same MCP server the developer used in code, now in the platform\'s catalog. The platform team curates this list: tools aren\'t self-published to everyone."',
+                  '"Anyone with access can try an agent with live Senate tools without writing a line of code. When it works, the notebook shows them the code."'],
+             notes=["The catalog is the ConfigMap <code>gen-ai-aa-mcp-servers</code> in <code>redhat-ods-applications</code> (03-agents/30-mcp-dashboard-registry.yaml). The dashboard never discovers MCP servers by itself.",
+                    "Use gpt-oss-20b: Granite models don't do MCP tool calls reliably here."],
+             check="Playground: enable senate-data, ask the hearings question, confirm the tool call appears."),
         dict(id="wrap3", cue="Notebook", title="Wrap Act 3", tab="E",
              say=['"About 20 lines of standard OpenAI-style code. No AI platform team ticket was needed. The developer got a key, a workbench and an agent API, and governance came along automatically."']),
     ]),
@@ -245,7 +256,7 @@ STEP_LOGIN = {  # primary first; the rest are optional extras in the same step
     "reset": ["T"], "warm": ["TP"], "tabs": ["B", "C", "D", "E"],
     "frame": ["A"], "1a": ["B", "C"], "1b": ["D", "TP"], "1c": ["TP", "D"],
     "2a": ["A", "C"], "2b": ["TP"], "2c": ["TP"], "2d": ["C"], "2e": ["C", "TP"],
-    "3a": ["E"], "3b": ["E"], "3c": ["E"], "3d": ["E"], "3e": ["T", "E"], "wrap3": ["E"],
+    "3a": ["E"], "3b": ["E"], "3c": ["E"], "3d": ["E"], "3e": ["T", "E"], "3f": ["E"], "wrap3": ["E"],
     "4a": ["T"], "4b": ["B"], "takeaways": ["A"],
 }
 

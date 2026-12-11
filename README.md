@@ -33,6 +33,7 @@ A complete, reproducible demo environment on **Red Hat OpenShift AI 3.4** showin
 | `04-dev/` | Developer workbench, the `senate-agent-lab.ipynb` notebook (`build_notebook.py`) and the `openshell-sandbox-lab.ipynb` OpenShell lab (`build_openshell_lab.py`) |
 | `02-maas/chargeback.py`, `rate-card.tsv` | `./demo.sh chargeback [window]`: priced bill per cost center / user / model from the gateway's token counters, plus a CSV (optional Act 4) |
 | `05-identity/20-staff-project.yaml` | Project `senate-demo-staff` for senate-staffer (Gen AI studio pages are project-scoped) |
+| `03-agents/30-mcp-dashboard-registry.yaml` | Registers the senate-data MCP server in the OpenShift AI MCP catalog (AI asset endpoints, Playground). Cluster-level ConfigMap in `redhat-ods-applications` |
 | `presenter/` | `flow.py` generates the lab guide (`02-maas/landing/labs.html`, served at `/labs.html`) and `speaker-notes.pdf` |
 | `05-identity/` | Persona groups and the htpasswd identity provider patch |
 | `06-sandbox/` | OpenShell agent sandbox (Developer Preview): senate agent on MaaS, default-deny egress (google.com blocked), audit log |

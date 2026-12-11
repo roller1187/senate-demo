@@ -1,0 +1,19 @@
+# Registers the senate-data MCP server in OpenShift AI's MCP catalog: Gen AI studio -> AI asset endpoints ->
+# MCP servers, and the Playground's MCP tools. The dashboard doesn't discover MCP servers; the platform team
+# curates this list. Cluster-level (shared namespace redhat-ods-applications): remove with
+#   oc delete configmap gen-ai-aa-mcp-servers -n redhat-ods-applications   (only if no other entries were added)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gen-ai-aa-mcp-servers
+  namespace: redhat-ods-applications
+  labels:
+    app.kubernetes.io/part-of: senate-demo
+    senate-demo/scope: cluster-infra
+data:
+  senate-data: |
+    {
+      "url": "http://mcp-senate-data.senate-demo-agents.svc.cluster.local:8000/mcp",
+      "transport": "streamable-http",
+      "description": "Live public U.S. Senate data from senate.gov and GovInfo: senators, committee rosters, this week's hearings, bill status."
+    }

@@ -303,6 +303,19 @@ Then remove it again: `openshell policy update senate-agent --remove-endpoint ww
 
 > **Presenter notes:** OpenShell is a Developer Preview in OpenShift AI 3.5. This cluster runs the midstream build (gateway `0.1.7-rhaiv.0`) on OpenShift AI 3.4, so present it as "what's coming", not a supported feature. Setup: `06-sandbox/README.md`.
 
+### 3f. (Optional) Same agent, no code: Playground + MCP — 3 min
+> 🔑 **SWITCH →** **Tab E** · **senate-developer**: the dashboard in the developer's browser profile, project **Senate Demo - Developer Workspace**
+
+**Show:** **Gen AI studio → AI asset endpoints → MCP servers**: **senate-data** is listed, status healthy. Then **Playground** (same project), pick **gpt-oss-20b**, turn on the **senate-data** MCP server, and ask *"What Senate committee hearings are scheduled for the rest of this week?"*
+
+**Expected:** a `list_committee_hearings` tool call in the chat, then this week's hearings with senate.gov sources (same as `r1` in the notebook). **[verify in dry run]**
+
+**Say:**
+- "Same MCP server the developer used in code, now in the platform's catalog. The platform team curates this list: tools aren't self-published to everyone."
+- "Anyone with access can try an agent with live Senate tools without writing a line of code. When it works, the notebook shows them the code."
+
+> **Presenter notes:** the catalog is the ConfigMap `gen-ai-aa-mcp-servers` in `redhat-ods-applications` (`03-agents/30-mcp-dashboard-registry.yaml`); the dashboard never discovers MCP servers by itself. Use gpt-oss-20b: Granite models don't do MCP tool calls reliably here.
+
 **Wrap Act 3:** "About 20 lines of standard OpenAI-style code. No AI platform team ticket was needed. The developer got a key, a workbench and an agent API, and governance came along automatically."
 
 ---
