@@ -83,6 +83,8 @@ case "${1:-}" in
     for ns in senate-demo-staff senate-demo-dev; do
       [ "$(oc get llamastackdistribution lsd-genai-playground -n $ns -o jsonpath='{.status.phase}' 2>/dev/null)" = Ready ] && ok "Playground in $ns" || bad "Playground in $ns (./demo.sh playgrounds)"
     done
+    oc get configmap gen-ai-aa-mcp-servers -n redhat-ods-applications -o jsonpath='{.data.senate-data}' 2>/dev/null | grep -q mcp-senate-data \
+      && ok "MCP catalog lists senate-data" || bad "MCP catalog entry missing (oc apply -f 03-agents/30-mcp-dashboard-registry.yaml)"
     exp=$(oc get secret router-certs -n openshift-ingress -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -enddate | cut -d= -f2); echo "  ℹ wildcard TLS cert expires: $exp"
     echo "Smoke test (developer → gpt-oss-20b):"; k=$(mint_key senate-developer 1); c=$(chat "$k" gpt-oss-20b "Reply with OK" 20)
     [ "$c" = 200 ] && ok "inference 200" || bad "inference $c: $(head -c 200 $LAST)"
