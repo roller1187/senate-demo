@@ -28,7 +28,7 @@ spec:
     gateway:
       refs: [{name: maas-default-gateway, namespace: openshift-ingress}]
   template:
-    nodeSelector:   # any senate-demo L40S node (g6e.2xlarge us-east-1c or g6e.4xlarge us-east-1a, whichever AWS has capacity for)
+    nodeSelector:   # any senate-demo L40S node (today: g6e.4xlarge us-east-1a; the g6e.2xlarge us-east-1c ran out of capacity)
       senate-demo/gpu: "true"
       nvidia.com/gpu.product: NVIDIA-L40S
     containers:
