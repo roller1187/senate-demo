@@ -28,9 +28,9 @@ spec:
     gateway:
       refs: [{name: maas-default-gateway, namespace: openshift-ingress}]
   template:
-    nodeSelector:
+    nodeSelector:   # any senate-demo L40S node (g6e.2xlarge us-east-1c or g6e.4xlarge us-east-1a, whichever AWS has capacity for)
       senate-demo/gpu: "true"
-      node.kubernetes.io/instance-type: g6e.2xlarge
+      nvidia.com/gpu.product: NVIDIA-L40S
     containers:
     - name: main
       env:
